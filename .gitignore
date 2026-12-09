@@ -1,0 +1,13 @@
+# Sesión de Mercado Libre (cookies) — NUNCA subir al repositorio
+.perfil-ml/
+
+# Archivos de depuración del extractor
+herramientas/_depuracion/
+
+# Dependencias
+node_modules/
+
+# Sistema
+Thumbs.db
+.DS_Store
+*.log

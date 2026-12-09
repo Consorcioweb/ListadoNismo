@@ -1,0 +1,162 @@
+# Listado unificado · Publicaciones suspendidas
+
+Interfaz web que reúne en un solo listado las publicaciones suspendidas de las páginas 1 a 4 de:
+
+```
+https://vendedores.mercadolibre.com.ve/publicaciones?filters=OMNI_SUSPENDED_BY_USER&page=N&sort=BIGGEST_PRICE&tab=ALL
+```
+
+Cada publicación se muestra **solamente** con su **imagen**, su **descripción** y su **precio**, tal como se pidió.
+
+---
+
+## Cómo abrir la interfaz
+
+**Opción 1 (la más simple):** hacer doble clic en `index.html`.
+
+**Opción 2 (servidor local, recomendado):**
+
+```bash
+node herramientas/servidor.js
+# abrir http://localhost:8099
+```
+
+---
+
+## Cómo cargar tus publicaciones reales
+
+Los datos se obtienen con el extractor incluido, porque el panel de vendedores exige sesión iniciada.
+
+```bash
+node herramientas/extraer.js
+```
+
+1. Se abre una ventana de Chrome con un perfil propio del proyecto (`.perfil-ml`).
+2. Si Mercado Libre pide iniciar sesión, ingresá tus datos **en esa ventana**.
+   El extractor detecta la sesión y sigue solo (espera hasta 15 minutos).
+3. Recorre las páginas 1 a 4, toma imagen, descripción y precio, descarga las imágenes
+   en `data/img/` y escribe `data/items.json` + `data/items.js`.
+4. Al terminar, refrescá `index.html`: el aviso de demostración desaparece y se ve tu listado real.
+
+La sesión queda guardada en `.perfil-ml`, así que las próximas ejecuciones no piden login.
+Esa carpeta contiene las cookies de tu cuenta: no la compartas ni la subas a internet.
+
+> El panel muestra **30 publicaciones por página**, así que las 4 páginas dan **120 publicaciones**.
+> El filtro completo puede tener más; si querés sumar más páginas usá `--paginas 1,2,3,4,5,6`.
+
+### Opciones del extractor
+
+| Opción | Para qué sirve |
+| --- | --- |
+| `--paginas 1,2` | Extraer solo algunas páginas |
+| `--sin-imagenes` | No descargar imágenes (más rápido; usa las URLs de Mercado Libre) |
+| `--debug` | Guarda HTML y capturas de cada página en `herramientas/_depuracion/` |
+| `--espera 5` | Minutos de espera para el inicio de sesión (por defecto 15) |
+
+Si no encuentra publicaciones, revisá `herramientas/_depuracion/pagina-1.png`
+(se genera automáticamente cuando no hay resultados) para ver qué mostró Mercado Libre:
+un captcha o la pantalla de login se resuelven en la ventana y se vuelve a ejecutar.
+
+### Requisitos
+
+- Node.js 18 o superior.
+- Google Chrome (o Edge) instalado.
+- Playwright: `npm install playwright`
+  (si ya está instalado en otro proyecto, se puede indicar con la variable
+  `PLAYWRIGHT_MODULE=C:\ruta\a\playwright`).
+
+---
+
+## Uso de la interfaz
+
+| Acción | Cómo |
+| --- | --- |
+| Seleccionar | Clic sobre la tarjeta o sobre la casilla de la esquina |
+| Seleccionar todo | Botón **Seleccionar todo** (o `Ctrl/Cmd + A`) |
+| Eliminar | Botón **Eliminar (n)** — quita del listado las publicaciones seleccionadas |
+| Deshacer | Botón **Deshacer** del aviso que aparece abajo (6 segundos) |
+| Buscar | Campo de búsqueda por descripción |
+| Ordenar | Mayor/menor precio, descripción A–Z / Z–A |
+| Filtrar por origen | Página 1, 2, 3 o 4 |
+| Importar | Carga un JSON con el mismo formato de `data/items.json` |
+| Exportar | Descarga el listado visible en JSON |
+| Quitar selección | Tecla `Esc` |
+
+## Editar precios
+
+El botón **Editar precios** convierte cada precio en un campo editable:
+
+1. Presioná **Editar precios**.
+2. Escribí los valores nuevos (podés usar coma o punto decimal: `800,50`).
+3. Guardá con **Guardar precios** o la tecla `Enter` de cualquier campo.
+4. `Esc` o **Cancelar** salen sin guardar.
+
+- Los precios inválidos se marcan en rojo y no dejan guardar hasta corregirlos.
+- Cada guardado se puede deshacer desde el aviso inferior (**Deshacer**).
+- Los cambios quedan guardados en el navegador (`localStorage`) y sobreviven al recargar.
+- El botón **Restaurar precios (n)** vuelve a los precios originales de Mercado Libre.
+- Al **Exportar**, el JSON sale con los precios editados.
+- Los cambios **no** modifican las publicaciones en Mercado Libre: son parte de este listado.
+
+Las publicaciones eliminadas y los precios editados se recuerdan en el navegador (`localStorage`),
+así que al volver a abrir la página se mantienen. La eliminación es definitiva dentro del listado:
+solo se puede revertir con **Deshacer** mientras el aviso está visible.
+Una nueva extracción con `herramientas/extraer.js` reemplaza los precios por los de Mercado Libre.
+
+---
+
+## Código NIS en cada título
+
+Cada publicación muestra su código **NIS** (formato `NIS000000`) debajo del título.
+El código se lee de la **descripción** de la publicación en Mercado Libre y se agrega al
+archivo de datos como campo `nis`.
+
+Para extraerlo (después de `extraer.js`):
+
+```bash
+node herramientas/extraer-nis.js
+```
+
+- Recorre las 120 publicaciones con la sesión guardada y actualiza `data/items.json` y `data/items.js`.
+- Las que no tienen NIS en la descripción muestran **«Sin NIS»** en gris.
+- `--solo-reporte` muestra el resultado sin escribir archivos.
+- `--limite 10` procesa solo las primeras 10.
+
+---
+
+## Estructura
+
+```
+ListadoNismo/
+├─ index.html                  Interfaz
+├─ captura-interfaz.png        Vista previa del listado
+├─ captura-edicion.png         Vista previa del modo edición de precios
+├─ assets/
+│  ├─ css/estilos.css          Estilos, incluida la marca de agua
+│  └─ js/app.js                Filtros, selección, eliminación, persistencia
+├─ data/
+│  ├─ items.json               Datos del listado
+│  ├─ items.js                 Los mismos datos para abrir sin servidor
+│  └─ img/                     Imágenes descargadas por el extractor
+├─ herramientas/
+│  ├─ extraer.js               Extractor de Mercado Libre (Playwright)
+│  ├─ extraer-nis.js           Lee el NIS de cada descripción
+│  ├─ generar-demo.js          Datos de ejemplo (requiere --confirmar)
+│  └─ servidor.js              Servidor local opcional
+└─ .perfil-ml/                 Sesión de Mercado Libre (privada, no compartir)
+```
+
+> `generar-demo.js` reemplaza el listado por 24 publicaciones de ejemplo.
+> Solo se ejecuta con `node herramientas/generar-demo.js --confirmar`.
+
+---
+
+## Pie de página
+
+La frase **«Realizado por Consorcioweb»** se muestra como marca de agua fija al pie,
+en un bloque de exactamente **8 cm de ancho × 1 cm de alto** (302,36 × 37,79 px a 96 dpi).
+También aparece al imprimir o guardar como PDF.
+
+---
+
+*Realizado por Consorcioweb*

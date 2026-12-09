@@ -1,0 +1,934 @@
+/* ============================================================
+   Listado unificado · Publicaciones suspendidas
+   Lógica de la interfaz: filtros, selección, eliminación y
+   persistencia local del listado.
+   ============================================================ */
+
+(function () {
+  'use strict';
+
+  var CLAVE_ELIMINADAS = 'listadonismo:eliminadas:v2';
+  var CLAVE_ITEMS = 'listadonismo:items:v1';
+  var CLAVE_PRECIOS = 'listadonismo:precios:v1';
+
+  var estado = {
+    items: [],          // publicaciones cargadas
+    demo: false,        // true cuando los datos son de demostración
+    seleccion: new Set(),
+    eliminadas: new Set(),
+    preciosBase: new Map(),
+    editando: false,
+    consulta: '',
+    orden: 'precio-desc',
+    pagina: 'todas'
+  };
+
+  var el = {
+    grilla: document.getElementById('grilla'),
+    vacio: document.getElementById('vacio'),
+    vacioTitulo: document.getElementById('vacioTitulo'),
+    vacioTexto: document.getElementById('vacioTexto'),
+    resumen: document.getElementById('resumen'),
+    buscar: document.getElementById('buscar'),
+    orden: document.getElementById('orden'),
+    pagina: document.getElementById('pagina'),
+    btnSeleccionarTodo: document.getElementById('btnSeleccionarTodo'),
+    btnEditarPrecios: document.getElementById('btnEditarPrecios'),
+    btnEditarPreciosTexto: document.getElementById('btnEditarPreciosTexto'),
+    btnCancelarEdicion: document.getElementById('btnCancelarEdicion'),
+    btnRestaurarPrecios: document.getElementById('btnRestaurarPrecios'),
+    avisoEdicion: document.getElementById('avisoEdicion'),
+    btnEliminar: document.getElementById('btnEliminar'),
+    btnEliminarTexto: document.getElementById('btnEliminarTexto'),
+    btnImportar: document.getElementById('btnImportar'),
+    archivo: document.getElementById('archivo'),
+    avisoDemo: document.getElementById('avisoDemo'),
+    cerrarAviso: document.getElementById('cerrarAviso'),
+    mTotal: document.getElementById('mTotal'),
+    mSeleccion: document.getElementById('mSeleccion'),
+    mPaginas: document.getElementById('mPaginas'),
+    toast: document.getElementById('toast'),
+    toastTexto: document.getElementById('toastTexto'),
+    toastAccion: document.getElementById('toastAccion')
+  };
+
+  var temporizadorToast = null;
+  var accionDeshacer = null;
+
+  /* ---------------------------------------------------------
+     Utilidades
+     --------------------------------------------------------- */
+
+  function normalizar(texto) {
+    return String(texto == null ? '' : texto)
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+  }
+
+  function formatoPrecio(valor, moneda) {
+    var numero = Number(valor);
+    if (!isFinite(numero)) return '—';
+
+    var cifra;
+    try {
+      cifra = new Intl.NumberFormat('es-VE', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(numero);
+    } catch (e) {
+      cifra = numero.toFixed(2);
+    }
+
+    return (moneda === 'VES' ? 'Bs. ' : 'US$ ') + cifra;
+  }
+
+  function formatearNumero(valor) {
+    if (valor == null || !isFinite(Number(valor))) return '';
+    var numero = Number(valor);
+    try {
+      return new Intl.NumberFormat('es-VE', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      }).format(numero);
+    } catch (e) {
+      return numero.toFixed(2).replace('.', ',');
+    }
+  }
+
+  function buscarItem(id) {
+    for (var i = 0; i < estado.items.length; i++) {
+      if (estado.items[i].id === id) return estado.items[i];
+    }
+    return null;
+  }
+
+  function colorDeSemilla(semilla) {
+    var h = 0;
+    var texto = String(semilla || 'x');
+    for (var i = 0; i < texto.length; i++) {
+      h = (h * 31 + texto.charCodeAt(i)) % 360;
+    }
+    return h;
+  }
+
+  function imagenRespaldo(item) {
+    var tono = colorDeSemilla(item.id || item.descripcion);
+    var tono2 = (tono + 38) % 360;
+    var svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400">' +
+      '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="hsl(' + tono + ',28%,90%)"/>' +
+      '<stop offset="1" stop-color="hsl(' + tono2 + ',22%,78%)"/>' +
+      '</linearGradient></defs>' +
+      '<rect width="400" height="400" fill="url(#g)"/>' +
+      '<g fill="none" stroke="hsl(' + tono + ',18%,52%)" stroke-width="9" ' +
+      'stroke-linecap="round" stroke-linejoin="round" opacity="0.5">' +
+      '<rect x="128" y="132" width="144" height="136" rx="16"/>' +
+      '<path d="m136 236 38-40 30 30 26-24 34 34"/>' +
+      '<circle cx="196" cy="176" r="13"/>' +
+      '</g>' +
+      '</svg>';
+    return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  function leerClave(clave) {
+    try {
+      var crudo = localStorage.getItem(clave);
+      return crudo ? JSON.parse(crudo) : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function guardarClave(clave, valor) {
+    try {
+      localStorage.setItem(clave, JSON.stringify(valor));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function paginasUnicas() {
+    var paginas = [];
+    estado.items.forEach(function (item) {
+      if (paginas.indexOf(item.pagina) === -1) paginas.push(item.pagina);
+    });
+    return paginas.sort(function (a, b) { return a - b; });
+  }
+
+  /* ---------------------------------------------------------
+     Datos
+     --------------------------------------------------------- */
+
+  function analizarPrecio(entrada) {
+    if (entrada == null || entrada === '') return { valor: null, moneda: '' };
+    if (typeof entrada === 'number') {
+      return { valor: isFinite(entrada) ? entrada : null, moneda: '' };
+    }
+
+    var texto = String(entrada);
+    var moneda = /Bs\.?|VES|bol[ií]var/i.test(texto) ? 'VES' : 'USD';
+
+    // Quedarse solo con la primera cifra con formato numérico
+    var coincidencia = texto.match(/\d[\d.,\s]*/);
+    var numero = coincidencia ? coincidencia[0].replace(/[\s]/g, '').replace(/[.,]+$/, '') : '';
+    if (!numero) return { valor: null, moneda: moneda };
+
+    var ultimaComa = numero.lastIndexOf(',');
+    var ultimoPunto = numero.lastIndexOf('.');
+
+    if (ultimaComa !== -1 && ultimoPunto !== -1) {
+      if (ultimaComa > ultimoPunto) {
+        numero = numero.replace(/\./g, '').replace(',', '.');
+      } else {
+        numero = numero.replace(/,/g, '');
+      }
+    } else if (ultimaComa !== -1) {
+      var decimalesComa = numero.length - ultimaComa - 1;
+      numero = decimalesComa === 3 ? numero.replace(/,/g, '') : numero.replace(',', '.');
+    } else if (ultimoPunto !== -1) {
+      var decimalesPunto = numero.length - ultimoPunto - 1;
+      if (decimalesPunto === 3) numero = numero.replace(/\./g, '');
+    }
+
+    var valor = parseFloat(numero);
+    return { valor: isFinite(valor) ? valor : null, moneda: moneda };
+  }
+
+  function normalizarNis(valor) {
+    var texto = String(valor == null ? '' : valor).toUpperCase().replace(/\s+/g, '');
+    var coincide = texto.match(/NIS[-_ ]?(\d{4,8})/);
+    if (!coincide) return '';
+    return 'NIS' + coincide[1].padStart(6, '0').slice(-6);
+  }
+
+  function normalizarItem(bruto, indice) {
+    if (!bruto) return null;
+    var descripcion = bruto.descripcion || bruto.titulo || bruto.title || '';
+    if (!descripcion && !bruto.imagen) return null;
+
+    var precio = analizarPrecio(bruto.precio);
+
+    return {
+      id: String(bruto.id || ('item-' + indice)),
+      descripcion: String(descripcion).trim(),
+      precio: precio.valor,
+      moneda: bruto.moneda || precio.moneda || 'USD',
+      imagen: bruto.imagen || bruto.imagenUrl || '',
+      pagina: Number(bruto.pagina) || 1,
+      url: bruto.url || '',
+      nis: normalizarNis(bruto.nis)
+    };
+  }
+
+  function normalizarLista(lista) {
+    var salida = [];
+    var vistos = {};
+    (Array.isArray(lista) ? lista : []).forEach(function (bruto, i) {
+      var item = normalizarItem(bruto, i);
+      if (!item) return;
+      var clave = item.id;
+      if (vistos[clave]) {
+        clave = clave + '-' + i;
+        item.id = clave;
+      }
+      vistos[clave] = true;
+      salida.push(item);
+    });
+    return salida;
+  }
+
+  function cargar() {
+    var guardadas = leerClave(CLAVE_ITEMS);
+    var archivo = (!Array.isArray(window.ITEMS) && window.ITEMS) ? window.ITEMS : null;
+    var listaArchivo = archivo && Array.isArray(archivo.items) ? archivo.items
+      : (Array.isArray(window.ITEMS) ? window.ITEMS : null);
+
+    var origen = null;
+    var demo = false;
+
+    // Si el archivo data/items.js es más reciente que lo guardado (por ejemplo,
+    // después de volver a ejecutar el extractor), el archivo manda.
+    var archivoMasNuevo = !!(guardadas && archivo && archivo.generado &&
+      guardadas.generado !== archivo.generado);
+
+    if (archivoMasNuevo && listaArchivo && listaArchivo.length) {
+      origen = listaArchivo;
+      demo = !!archivo.demo;
+      guardarClave(CLAVE_ITEMS, { items: origen, demo: demo, generado: archivo.generado });
+      // Una extracción nueva es la fuente de verdad también para los precios
+      guardarClave(CLAVE_PRECIOS, {});
+    } else if (guardadas && Array.isArray(guardadas.items) && guardadas.items.length) {
+      origen = guardadas.items;
+      demo = !!guardadas.demo;
+    } else if (listaArchivo && listaArchivo.length) {
+      origen = listaArchivo;
+      demo = archivo ? !!archivo.demo : false;
+    }
+
+    estado.items = normalizarLista(origen);
+    estado.demo = demo;
+
+    estado.preciosBase = new Map();
+    estado.items.forEach(function (item) {
+      estado.preciosBase.set(item.id, item.precio);
+    });
+    aplicarPreciosGuardados();
+
+    // El contador de eliminadas arranca en cero: se descarta el historial anterior
+    try { localStorage.removeItem('listadonismo:eliminadas:v1'); } catch (e) { /* sin almacenamiento */ }
+
+    var eliminadas = leerClave(CLAVE_ELIMINADAS);
+    estado.eliminadas = new Set(Array.isArray(eliminadas) ? eliminadas : []);
+
+    // Descartar selecciones de publicaciones que ya no existen
+    var ids = new Set(estado.items.map(function (i) { return i.id; }));
+    estado.seleccion.forEach(function (id) {
+      if (!ids.has(id)) estado.seleccion.delete(id);
+    });
+
+    if (el.avisoDemo) {
+      var oculto = false;
+      try { oculto = sessionStorage.getItem('listadonismo:aviso:oculto') === '1'; } catch (e) {}
+      el.avisoDemo.hidden = !(estado.demo && !oculto);
+    }
+  }
+
+  /* ---------------------------------------------------------
+     Filtro + orden
+     --------------------------------------------------------- */
+
+  function visibles() {
+    var consulta = normalizar(estado.consulta);
+    var lista = estado.items.filter(function (item) {
+      if (estado.eliminadas.has(item.id)) return false;
+      if (estado.pagina !== 'todas' && String(item.pagina) !== String(estado.pagina)) return false;
+      if (consulta) {
+        var texto = normalizar(item.descripcion) + ' ' + normalizar(item.nis);
+        if (texto.indexOf(consulta) === -1) return false;
+      }
+      return true;
+    });
+
+    var factor = estado.orden === 'precio-asc' ? 1 : -1;
+    lista.sort(function (a, b) {
+      if (estado.orden === 'desc-asc' || estado.orden === 'desc-desc') {
+        var cmp = a.descripcion.localeCompare(b.descripcion, 'es', { sensitivity: 'base' });
+        return estado.orden === 'desc-asc' ? cmp : -cmp;
+      }
+      var pa = a.precio == null ? -Infinity : a.precio;
+      var pb = b.precio == null ? -Infinity : b.precio;
+      if (pa === pb) return a.descripcion.localeCompare(b.descripcion, 'es');
+      return (pa - pb) * factor;
+    });
+
+    return lista;
+  }
+
+  /* ---------------------------------------------------------
+     Render
+     --------------------------------------------------------- */
+
+  function crearTarjeta(item) {
+    var articulo = document.createElement('article');
+    articulo.className = 'tarjeta' + (estado.seleccion.has(item.id) ? ' tarjeta--sel' : '');
+    articulo.dataset.id = item.id;
+
+    var figura = document.createElement('figure');
+    figura.className = 'tarjeta__figura';
+
+    var img = document.createElement('img');
+    img.className = 'tarjeta__imagen';
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.alt = item.descripcion;
+    img.referrerPolicy = 'no-referrer';
+    img.src = item.imagen || imagenRespaldo(item);
+    img.addEventListener('error', function manejarError() {
+      img.removeEventListener('error', manejarError);
+      img.src = imagenRespaldo(item);
+    });
+
+    var check = document.createElement('button');
+    check.type = 'button';
+    check.className = 'tarjeta__check';
+    check.setAttribute('role', 'checkbox');
+    check.setAttribute('aria-checked', estado.seleccion.has(item.id) ? 'true' : 'false');
+    check.setAttribute('aria-label', 'Seleccionar: ' + item.descripcion);
+    check.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+      '<path d="m5 13 4 4L19 7"/></svg>';
+    check.addEventListener('click', function (evento) {
+      evento.stopPropagation();
+      alternarSeleccion(item.id);
+    });
+
+    figura.appendChild(img);
+    figura.appendChild(check);
+
+    var cuerpo = document.createElement('div');
+    cuerpo.className = 'tarjeta__cuerpo';
+
+    var precio;
+    if (estado.editando) {
+      precio = document.createElement('div');
+      precio.className = 'precio-editor';
+
+      var moneda = document.createElement('span');
+      moneda.className = 'precio-editor__moneda';
+      moneda.textContent = item.moneda === 'VES' ? 'Bs.' : 'US$';
+
+      var entrada = document.createElement('input');
+      entrada.type = 'text';
+      entrada.inputMode = 'decimal';
+      entrada.autocomplete = 'off';
+      entrada.className = 'precio-editor__input';
+      entrada.value = formatearNumero(item.precio);
+      entrada.dataset.id = item.id;
+      entrada.setAttribute('aria-label', 'Precio de ' + item.descripcion);
+
+      entrada.addEventListener('input', function () {
+        entrada.classList.remove('precio-editor__input--error');
+      });
+      entrada.addEventListener('click', function (evento) { evento.stopPropagation(); });
+      entrada.addEventListener('keydown', function (evento) {
+        if (evento.key === 'Enter') {
+          evento.preventDefault();
+          evento.stopPropagation();
+          guardarPrecios();
+        } else if (evento.key === 'Escape') {
+          evento.preventDefault();
+          evento.stopPropagation();
+          cancelarEdicion();
+        }
+      });
+
+      precio.appendChild(moneda);
+      precio.appendChild(entrada);
+    } else {
+      precio = document.createElement('p');
+      precio.className = 'tarjeta__precio';
+      precio.textContent = formatoPrecio(item.precio, item.moneda);
+    }
+
+    var descripcion = document.createElement('p');
+    descripcion.className = 'tarjeta__desc';
+    descripcion.textContent = item.descripcion;
+    descripcion.title = item.descripcion;
+
+    var nis = document.createElement('p');
+    nis.className = 'tarjeta__nis' + (item.nis ? '' : ' tarjeta__nis--vacio');
+    nis.textContent = item.nis || 'Sin NIS';
+    nis.title = item.nis ? 'Código NIS de la publicación' : 'La descripción de esta publicación no incluye un código NIS';
+
+    cuerpo.appendChild(precio);
+    cuerpo.appendChild(descripcion);
+    cuerpo.appendChild(nis);
+
+    articulo.appendChild(figura);
+    articulo.appendChild(cuerpo);
+
+    articulo.addEventListener('click', function () {
+      if (estado.editando) return;
+      alternarSeleccion(item.id);
+    });
+
+    return articulo;
+  }
+
+  function render() {
+    var lista = visibles();
+    var fragmento = document.createDocumentFragment();
+
+    el.grilla.textContent = '';
+
+    lista.forEach(function (item) {
+      fragmento.appendChild(crearTarjeta(item));
+    });
+
+    el.grilla.appendChild(fragmento);
+
+    var hayItems = estado.items.length > 0;
+    var hayVisibles = lista.length > 0;
+
+    el.vacio.hidden = hayVisibles;
+
+    if (!hayVisibles) {
+      if (!hayItems) {
+        el.vacioTitulo.textContent = 'Todavía no hay publicaciones';
+        el.vacioTexto.textContent = 'Ejecutá node herramientas/extraer.js para cargar tus publicaciones suspendidas, o importá un archivo JSON.';
+      } else if (estado.eliminadas.size >= estado.items.length) {
+        el.vacioTitulo.textContent = 'No quedan publicaciones';
+        el.vacioTexto.textContent = 'Todas las publicaciones de este listado fueron eliminadas.';
+      } else {
+        el.vacioTitulo.textContent = 'Sin resultados';
+        el.vacioTexto.textContent = 'Ninguna publicación coincide con la búsqueda o el filtro aplicado.';
+      }
+    }
+
+    var total = estado.items.length;
+    var eliminadas = estado.eliminadas.size;
+    var visiblesN = lista.length;
+
+    el.mTotal.textContent = total - eliminadas;
+    el.mSeleccion.textContent = estado.seleccion.size;
+    el.mPaginas.textContent = paginasUnicas().length || 0;
+
+    var partes = ['<strong>' + visiblesN + '</strong> de ' + total + ' publicaciones'];
+    if (estado.consulta) partes.push('búsqueda: «' + escaparHtml(estado.consulta) + '»');
+    if (estado.pagina !== 'todas') partes.push('página ' + estado.pagina);
+    el.resumen.innerHTML = partes.join(' · ');
+
+    var todosSeleccionados = visiblesN > 0 && lista.every(function (item) {
+      return estado.seleccion.has(item.id);
+    });
+
+    el.btnSeleccionarTodo.textContent = todosSeleccionados ? 'Quitar selección' : 'Seleccionar todo';
+    el.btnSeleccionarTodo.disabled = visiblesN === 0;
+
+    var n = estado.seleccion.size;
+    el.btnEliminar.disabled = n === 0;
+    el.btnEliminarTexto.textContent = n > 0 ? 'Eliminar (' + n + ')' : 'Eliminar';
+
+    document.body.classList.toggle('modo-edicion', estado.editando);
+    el.avisoEdicion.hidden = !estado.editando;
+    el.btnEditarPrecios.setAttribute('aria-pressed', estado.editando ? 'true' : 'false');
+    el.btnEditarPreciosTexto.textContent = estado.editando ? 'Guardar precios' : 'Editar precios';
+    el.btnCancelarEdicion.hidden = !estado.editando;
+
+    var preciosEditados = Object.keys(leerClave(CLAVE_PRECIOS) || {}).length;
+    el.btnRestaurarPrecios.hidden = estado.editando || preciosEditados === 0;
+    if (preciosEditados) {
+      el.btnRestaurarPrecios.textContent = 'Restaurar precios (' + preciosEditados + ')';
+    }
+
+    // Mientras se editan precios no se permiten acciones que descarten los cambios
+    el.buscar.disabled = estado.editando;
+    el.orden.disabled = estado.editando;
+    el.pagina.disabled = estado.editando;
+    el.btnSeleccionarTodo.disabled = estado.editando || visiblesN === 0;
+    el.btnEliminar.disabled = estado.editando || n === 0;
+    el.btnImportar.disabled = estado.editando;
+    if (el.btnExportar) el.btnExportar.disabled = estado.editando;
+  }
+
+  function escaparHtml(texto) {
+    return String(texto).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* ---------------------------------------------------------
+     Selección
+     --------------------------------------------------------- */
+
+  function alternarSeleccion(id) {
+    if (estado.seleccion.has(id)) {
+      estado.seleccion.delete(id);
+    } else {
+      estado.seleccion.add(id);
+    }
+    var tarjeta = el.grilla.querySelector('[data-id="' + cssEscape(id) + '"]');
+    if (tarjeta) {
+      var activa = estado.seleccion.has(id);
+      tarjeta.classList.toggle('tarjeta--sel', activa);
+      var check = tarjeta.querySelector('.tarjeta__check');
+      if (check) check.setAttribute('aria-checked', activa ? 'true' : 'false');
+    }
+    actualizarContadores();
+  }
+
+  function cssEscape(valor) {
+    if (window.CSS && CSS.escape) return CSS.escape(valor);
+    return String(valor).replace(/["\\]/g, '\\$&');
+  }
+
+  function actualizarContadores() {
+    var n = estado.seleccion.size;
+    el.mSeleccion.textContent = n;
+    el.btnEliminar.disabled = n === 0;
+    el.btnEliminarTexto.textContent = n > 0 ? 'Eliminar (' + n + ')' : 'Eliminar';
+
+    var lista = visibles();
+    var todos = lista.length > 0 && lista.every(function (item) {
+      return estado.seleccion.has(item.id);
+    });
+    el.btnSeleccionarTodo.textContent = todos ? 'Quitar selección' : 'Seleccionar todo';
+  }
+
+  /* ---------------------------------------------------------
+     Eliminar / restaurar
+     --------------------------------------------------------- */
+
+  function eliminarSeleccionadas() {
+    if (estado.seleccion.size === 0) return;
+
+    var ids = Array.from(estado.seleccion);
+    ids.forEach(function (id) { estado.eliminadas.add(id); });
+    estado.seleccion.clear();
+
+    guardarClave(CLAVE_ELIMINADAS, Array.from(estado.eliminadas));
+
+    render();
+
+    mostrarToast(
+      ids.length + (ids.length === 1 ? ' publicación eliminada' : ' publicaciones eliminadas'),
+      'Deshacer',
+      function () {
+        ids.forEach(function (id) { estado.eliminadas.delete(id); });
+        guardarClave(CLAVE_ELIMINADAS, Array.from(estado.eliminadas));
+        render();
+      }
+    );
+  }
+
+  /* ---------------------------------------------------------
+     Edición de precios
+     --------------------------------------------------------- */
+
+  function aplicarPreciosGuardados() {
+    var guardados = leerClave(CLAVE_PRECIOS);
+    if (!guardados || typeof guardados !== 'object') return;
+
+    Object.keys(guardados).forEach(function (id) {
+      var item = buscarItem(id);
+      var valor = Number(guardados[id]);
+      if (item && isFinite(valor) && valor >= 0) item.precio = valor;
+    });
+  }
+
+  function entrarEdicion() {
+    if (!visibles().length) {
+      mostrarToast('No hay publicaciones para editar');
+      return;
+    }
+    estado.editando = true;
+    estado.seleccion.clear();
+    render();
+
+    var primero = el.grilla.querySelector('.precio-editor__input');
+    if (primero) {
+      primero.focus();
+      primero.select();
+    }
+  }
+
+  function cancelarEdicion() {
+    if (!estado.editando) return;
+    estado.editando = false;
+    render();
+    mostrarToast('Edición cancelada');
+  }
+
+  function guardarPrecios() {
+    var entradas = Array.prototype.slice.call(el.grilla.querySelectorAll('.precio-editor__input'));
+    if (!entradas.length) {
+      estado.editando = false;
+      render();
+      return;
+    }
+
+    var invalidos = [];
+    var analizados = [];
+
+    entradas.forEach(function (entrada) {
+      var item = buscarItem(entrada.dataset.id);
+      if (!item) return;
+      var resultado = analizarPrecio(entrada.value);
+      if (resultado.valor == null || resultado.valor < 0) {
+        invalidos.push(entrada);
+        return;
+      }
+      entrada.classList.remove('precio-editor__input--error');
+      analizados.push({ item: item, valor: resultado.valor });
+    });
+
+    if (invalidos.length) {
+      invalidos.forEach(function (entrada) {
+        entrada.classList.add('precio-editor__input--error');
+      });
+      invalidos[0].focus();
+      mostrarToast('Revisá los precios marcados en rojo');
+      return;
+    }
+
+    var cambios = [];
+    analizados.forEach(function (par) {
+      if (par.valor !== par.item.precio) {
+        cambios.push({ id: par.item.id, antes: par.item.precio, despues: par.valor });
+        par.item.precio = par.valor;
+      }
+    });
+
+    var guardados = leerClave(CLAVE_PRECIOS) || {};
+    cambios.forEach(function (cambio) {
+      var base = estado.preciosBase.get(cambio.id);
+      if (base != null && cambio.despues === base) delete guardados[cambio.id];
+      else guardados[cambio.id] = cambio.despues;
+    });
+    guardarClave(CLAVE_PRECIOS, guardados);
+
+    estado.editando = false;
+    render();
+
+    if (!cambios.length) {
+      mostrarToast('No hubo cambios de precio');
+      return;
+    }
+
+    mostrarToast(
+      cambios.length + (cambios.length === 1 ? ' precio actualizado' : ' precios actualizados'),
+      'Deshacer',
+      function () {
+        var actuales = leerClave(CLAVE_PRECIOS) || {};
+        cambios.forEach(function (cambio) {
+          var item = buscarItem(cambio.id);
+          if (item) item.precio = cambio.antes;
+          var base = estado.preciosBase.get(cambio.id);
+          if (base != null && cambio.antes === base) delete actuales[cambio.id];
+          else actuales[cambio.id] = cambio.antes;
+        });
+        guardarClave(CLAVE_PRECIOS, actuales);
+        render();
+      }
+    );
+  }
+
+  function restaurarPrecios() {
+    var guardados = leerClave(CLAVE_PRECIOS) || {};
+    var ids = Object.keys(guardados);
+    if (!ids.length) return;
+
+    ids.forEach(function (id) {
+      var item = buscarItem(id);
+      var base = estado.preciosBase.get(id);
+      if (item && base != null) item.precio = base;
+    });
+
+    guardarClave(CLAVE_PRECIOS, {});
+    render();
+    mostrarToast('Se restauraron los precios originales');
+  }
+
+  /* ---------------------------------------------------------
+     Toast
+     --------------------------------------------------------- */
+
+  function mostrarToast(texto, etiquetaAccion, accion) {
+    clearTimeout(temporizadorToast);
+    el.toastTexto.textContent = texto;
+
+    if (etiquetaAccion && accion) {
+      el.toastAccion.hidden = false;
+      el.toastAccion.textContent = etiquetaAccion;
+      accionDeshacer = accion;
+    } else {
+      el.toastAccion.hidden = true;
+      accionDeshacer = null;
+    }
+
+    el.toast.hidden = false;
+    requestAnimationFrame(function () { el.toast.classList.add('toast--visible'); });
+
+    temporizadorToast = setTimeout(function () { ocultarToast(); }, 6500);
+  }
+
+  function ocultarToast() {
+    el.toast.classList.remove('toast--visible');
+    accionDeshacer = null;
+    setTimeout(function () {
+      if (!el.toast.classList.contains('toast--visible')) el.toast.hidden = true;
+    }, 220);
+  }
+
+  /* ---------------------------------------------------------
+     Importar / exportar
+     --------------------------------------------------------- */
+
+  function importarArchivo(archivo) {
+    if (!archivo) return;
+    var lector = new FileReader();
+
+    lector.onload = function () {
+      try {
+        var datos = JSON.parse(String(lector.result));
+        var lista = Array.isArray(datos) ? datos : (datos && (datos.items || datos.publicaciones));
+        var normalizados = normalizarLista(lista);
+
+        if (!normalizados.length) {
+          mostrarToast('El archivo no contiene publicaciones válidas');
+          return;
+        }
+
+        estado.items = normalizados;
+        estado.seleccion.clear();
+        estado.demo = false;
+        estado.editando = false;
+        estado.preciosBase = new Map();
+        estado.items.forEach(function (item) {
+          estado.preciosBase.set(item.id, item.precio);
+        });
+        guardarClave(CLAVE_PRECIOS, {});
+        el.avisoDemo.hidden = true;
+
+        guardarClave(CLAVE_ITEMS, {
+          items: estado.items,
+          demo: false,
+          generado: (window.ITEMS && window.ITEMS.generado) || null
+        });
+        render();
+        mostrarToast(normalizados.length + ' publicaciones importadas');
+      } catch (e) {
+        mostrarToast('No se pudo leer el archivo JSON');
+      }
+    };
+
+    lector.onerror = function () { mostrarToast('No se pudo leer el archivo'); };
+    lector.readAsText(archivo, 'utf-8');
+  }
+
+  function exportar() {
+    var lista = visibles().map(function (item) {
+      return {
+        id: item.id,
+        descripcion: item.descripcion,
+        nis: item.nis,
+        precio: item.precio,
+        moneda: item.moneda,
+        imagen: item.imagen,
+        pagina: item.pagina,
+        url: item.url
+      };
+    });
+
+    var contenido = JSON.stringify({ generado: new Date().toISOString(), items: lista }, null, 2);
+    var blob = new Blob([contenido], { type: 'application/json' });
+    var enlace = document.createElement('a');
+    enlace.href = URL.createObjectURL(blob);
+    enlace.download = 'listado-publicaciones-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(enlace);
+    enlace.click();
+    document.body.removeChild(enlace);
+    setTimeout(function () { URL.revokeObjectURL(enlace.href); }, 1500);
+  }
+
+  /* ---------------------------------------------------------
+     Eventos
+     --------------------------------------------------------- */
+
+  el.buscar.addEventListener('input', function () {
+    estado.consulta = el.buscar.value;
+    render();
+  });
+
+  el.orden.addEventListener('change', function () {
+    estado.orden = el.orden.value;
+    render();
+  });
+
+  el.pagina.addEventListener('change', function () {
+    estado.pagina = el.pagina.value;
+    estado.seleccion.clear();
+    render();
+  });
+
+  el.btnSeleccionarTodo.addEventListener('click', function () {
+    var lista = visibles();
+    var todos = lista.length > 0 && lista.every(function (item) {
+      return estado.seleccion.has(item.id);
+    });
+
+    if (todos) {
+      lista.forEach(function (item) { estado.seleccion.delete(item.id); });
+    } else {
+      lista.forEach(function (item) { estado.seleccion.add(item.id); });
+    }
+    render();
+  });
+
+  el.btnEliminar.addEventListener('click', eliminarSeleccionadas);
+  el.btnRestaurarPrecios.addEventListener('click', restaurarPrecios);
+
+  el.btnEditarPrecios.addEventListener('click', function () {
+    if (estado.editando) guardarPrecios();
+    else entrarEdicion();
+  });
+
+  el.btnCancelarEdicion.addEventListener('click', cancelarEdicion);
+
+  el.btnImportar.addEventListener('click', function () { el.archivo.click(); });
+
+  el.archivo.addEventListener('change', function () {
+    importarArchivo(el.archivo.files && el.archivo.files[0]);
+    el.archivo.value = '';
+  });
+
+  el.toastAccion.addEventListener('click', function () {
+    if (typeof accionDeshacer === 'function') {
+      var accion = accionDeshacer;
+      ocultarToast();
+      accion();
+    }
+  });
+
+  if (el.cerrarAviso) {
+    el.cerrarAviso.addEventListener('click', function () {
+      el.avisoDemo.hidden = true;
+      try { sessionStorage.setItem('listadonismo:aviso:oculto', '1'); } catch (e) {}
+    });
+  }
+
+  document.addEventListener('keydown', function (evento) {
+    if (evento.key === 'Escape') {
+      if (estado.editando) {
+        cancelarEdicion();
+        return;
+      }
+      if (estado.seleccion.size > 0) {
+        estado.seleccion.clear();
+        render();
+      }
+    }
+
+    if ((evento.ctrlKey || evento.metaKey) && evento.key.toLowerCase() === 'a') {
+      if (estado.editando) return;
+      var activo = document.activeElement;
+      if (activo && (activo.tagName === 'INPUT' || activo.tagName === 'SELECT')) return;
+      evento.preventDefault();
+      el.btnSeleccionarTodo.click();
+    }
+  });
+
+  // Atajo de exportación con la barra espaciadora sobre el resumen no aplica;
+  // se expone en la consola para automatizaciones.
+  window.ListadoNismo = {
+    exportar: exportar,
+    estado: estado,
+    render: render,
+    // Recuperación manual (consola del navegador): ListadoNismo.limpiarEliminadas()
+    limpiarEliminadas: function () {
+      estado.eliminadas.clear();
+      guardarClave(CLAVE_ELIMINADAS, []);
+      render();
+    }
+  };
+
+  /* ---------------------------------------------------------
+     Arranque
+     --------------------------------------------------------- */
+
+  var botonExportar = document.createElement('button');
+  botonExportar.type = 'button';
+  botonExportar.id = 'btnExportar';
+  botonExportar.className = 'btn btn--fantasma';
+  botonExportar.textContent = 'Exportar';
+  botonExportar.title = 'Descargar el listado visible en formato JSON';
+  botonExportar.addEventListener('click', exportar);
+  document.querySelector('.barra__acciones').appendChild(botonExportar);
+  el.btnExportar = botonExportar;
+
+  cargar();
+  render();
+})();

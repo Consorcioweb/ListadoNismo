@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Listado unificado · Publicaciones suspendidas</title>
+  <meta name="description" content="Listado unificado de publicaciones suspendidas de Mercado Libre Venezuela: imagen, descripción y precio.">
+  <meta name="theme-color" content="#ffe600">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2312161f'/%3E%3Cpath d='M9 11h14M9 16h14M9 21h9' stroke='%23ffe600' stroke-width='2.6' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/css/estilos.css">
+</head>
+<body>
+
+  <!-- Aviso de datos de demostración (se oculta automáticamente con datos reales) -->
+  <div class="aviso-demo" id="avisoDemo" hidden>
+    <span class="aviso-demo__icono" aria-hidden="true">!</span>
+    <p>
+      <strong>Datos de demostración.</strong>
+      Ejecutá <code>node herramientas/extraer.js</code> para cargar tus publicaciones reales
+      desde Mercado Libre, o usá <strong>Importar</strong> con un archivo JSON.
+    </p>
+    <button type="button" class="aviso-demo__cerrar" id="cerrarAviso" aria-label="Ocultar aviso">×</button>
+  </div>
+
+  <header class="cabecera">
+    <div class="cabecera__marca">
+      <span class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 7h16M4 12h16M4 17h10"/>
+        </svg>
+      </span>
+      <div>
+        <h1>Listado unificado</h1>
+        <p class="cabecera__sub">Publicaciones suspendidas · Mercado Libre Venezuela</p>
+      </div>
+    </div>
+
+    <dl class="metricas">
+      <div class="metrica">
+        <dt>Publicaciones</dt>
+        <dd id="mTotal">0</dd>
+      </div>
+      <div class="metrica">
+        <dt>Seleccionadas</dt>
+        <dd id="mSeleccion">0</dd>
+      </div>
+      <div class="metrica">
+        <dt>Páginas</dt>
+        <dd id="mPaginas">4</dd>
+      </div>
+    </dl>
+  </header>
+
+  <main class="contenido">
+
+    <section class="barra" aria-label="Filtros y acciones">
+      <div class="barra__filtros">
+        <label class="buscador">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+          </svg>
+          <input type="search" id="buscar" placeholder="Buscar en la descripción…" autocomplete="off">
+        </label>
+
+        <label class="select">
+          <span class="select__etiqueta">Ordenar</span>
+          <select id="orden">
+            <option value="precio-desc" selected>Precio: mayor a menor</option>
+            <option value="precio-asc">Precio: menor a mayor</option>
+            <option value="desc-asc">Descripción: A–Z</option>
+            <option value="desc-desc">Descripción: Z–A</option>
+          </select>
+        </label>
+
+        <label class="select">
+          <span class="select__etiqueta">Origen</span>
+          <select id="pagina">
+            <option value="todas" selected>Todas las páginas</option>
+            <option value="1">Página 1</option>
+            <option value="2">Página 2</option>
+            <option value="3">Página 3</option>
+            <option value="4">Página 4</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="barra__acciones">
+        <button type="button" class="btn btn--fantasma" id="btnSeleccionarTodo">Seleccionar todo</button>
+        <button type="button" class="btn btn--editar" id="btnEditarPrecios" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 20h4l10-10-4-4L4 16v4z"/><path d="m13.5 6.5 4 4"/>
+          </svg>
+          <span id="btnEditarPreciosTexto">Editar precios</span>
+        </button>
+        <button type="button" class="btn btn--fantasma" id="btnCancelarEdicion" hidden>Cancelar</button>
+        <button type="button" class="btn btn--peligro" id="btnEliminar" disabled>
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13"/>
+          </svg>
+          <span id="btnEliminarTexto">Eliminar</span>
+        </button>
+        <button type="button" class="btn btn--fantasma" id="btnRestaurarPrecios" hidden>Restaurar precios</button>
+        <button type="button" class="btn btn--oscuro" id="btnImportar">Importar</button>
+      </div>
+    </section>
+
+    <div class="aviso-edicion" id="avisoEdicion" hidden>
+      <strong>Modo edición de precios.</strong>
+      Cambiá los valores y presioná <strong>Guardar precios</strong> (o <kbd>Enter</kbd>). <kbd>Esc</kbd> cancela.
+      Los cambios se guardan en este listado y en el JSON exportado; no modifican Mercado Libre.
+    </div>
+
+    <div class="resultado">
+      <p id="resumen" aria-live="polite">Cargando publicaciones…</p>
+    </div>
+
+    <section class="grilla" id="grilla" aria-label="Publicaciones"></section>
+
+    <div class="vacio" id="vacio" hidden>
+      <div class="vacio__icono" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 15 4.5-4.5L12 15l3-3 6 6"/>
+        </svg>
+      </div>
+      <h2 id="vacioTitulo">No hay publicaciones para mostrar</h2>
+      <p id="vacioTexto">Probá con otra búsqueda o restaurá las publicaciones eliminadas.</p>
+    </div>
+
+  </main>
+
+  <!-- Marca de agua de pie de página: 8 cm de ancho × 1 cm de alto -->
+  <div class="marca-agua-contenedor">
+    <div class="marca-agua" id="marcaAgua" role="contentinfo">Realizado por Consorcioweb</div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span id="toastTexto"></span>
+    <button type="button" class="toast__accion" id="toastAccion" hidden>Deshacer</button>
+  </div>
+
+  <input type="file" id="archivo" accept=".json,application/json" hidden>
+
+  <script src="data/items.js"></script>
+  <script src="assets/js/app.js"></script>
+</body>
+</html>
