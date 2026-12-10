@@ -95,6 +95,18 @@ volumen y apuntar `ESTADO_PATH` / `USUARIOS_PATH` ahí (por ejemplo `/var/data/.
 > Si ya existe `usuarios.json`, `ADMIN_CLAVE` no cambia la clave: usá
 > `node servidor/crear-usuario.js admin NuevaClave admin` para actualizarla.
 
+### Actualizar sin tocar la data
+
+Para desplegar cambios de código sin modificar `data/items.json` ni el estado de los usuarios:
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/Consorcioweb/ListadoNismo/main/servidor/actualizar.sh
+sudo bash actualizar.sh
+```
+
+El script hace copia de seguridad de `estado.json`, aborta si hay cambios locales en `data/`
+o si la actualización trae cambios en `data/`, y solo entonces actualiza el código y reinicia.
+
 ### Cambiar una clave
 
 ```bash
