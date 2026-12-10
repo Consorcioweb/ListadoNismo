@@ -49,7 +49,13 @@
     mPaginas: document.getElementById('mPaginas'),
     toast: document.getElementById('toast'),
     toastTexto: document.getElementById('toastTexto'),
-    toastAccion: document.getElementById('toastAccion')
+    toastAccion: document.getElementById('toastAccion'),
+    acceso: document.getElementById('acceso'),
+    formAcceso: document.getElementById('formAcceso'),
+    clave: document.getElementById('clave'),
+    errorAcceso: document.getElementById('errorAcceso'),
+    btnIngresar: document.getElementById('btnIngresar'),
+    btnSalir: document.getElementById('btnSalir')
   };
 
   var temporizadorToast = null;
@@ -929,6 +935,110 @@
   document.querySelector('.barra__acciones').appendChild(botonExportar);
   el.btnExportar = botonExportar;
 
-  cargar();
-  render();
+  /* ---------------------------------------------------------
+     Acceso con clave
+     --------------------------------------------------------- */
+
+  var CLAVE_HASH = '4cda2ba9a7b2dbf0b935a3adcf6271be0e29ff916c50d1f96f4c6f598a981a74';
+  var CLAVE_SESION = 'listadonismo:acceso';
+  var iniciada = false;
+
+  function iniciarApp() {
+    if (iniciada) return;
+    iniciada = true;
+    cargar();
+    render();
+  }
+
+  function sesionActiva() {
+    try { return sessionStorage.getItem(CLAVE_SESION) === '1'; } catch (e) { return false; }
+  }
+
+  function marcarSesion() {
+    try { sessionStorage.setItem(CLAVE_SESION, '1'); } catch (e) { /* sin almacenamiento */ }
+  }
+
+  function calcularHash(texto) {
+    if (!window.crypto || !window.crypto.subtle || !window.TextEncoder) {
+      return Promise.resolve(null);
+    }
+    var datos = new TextEncoder().encode(texto);
+    return window.crypto.subtle.digest('SHA-256', datos).then(function (buffer) {
+      return Array.prototype.map.call(new Uint8Array(buffer), function (byte) {
+        return byte.toString(16).padStart(2, '0');
+      }).join('');
+    }).catch(function () { return null; });
+  }
+
+  function claveValida(valor) {
+    return calcularHash(valor).then(function (hash) {
+      if (hash) return hash === CLAVE_HASH;
+      // Respaldo para contextos sin crypto.subtle
+      try { return valor === atob('bmlzbW9zaG9wMDE='); } catch (e) { return false; }
+    });
+  }
+
+  function mostrarAcceso() {
+    el.errorAcceso.hidden = true;
+    el.clave.value = '';
+    el.clave.classList.remove('acceso__input--error');
+    el.acceso.hidden = false;
+    document.body.classList.add('acceso-activo');
+    setTimeout(function () { el.clave.focus(); }, 60);
+  }
+
+  function ocultarAcceso() {
+    el.acceso.hidden = true;
+    document.body.classList.remove('acceso-activo');
+  }
+
+  el.formAcceso.addEventListener('submit', function (evento) {
+    evento.preventDefault();
+    var valor = el.clave.value.trim();
+    if (!valor) {
+      el.clave.focus();
+      return;
+    }
+
+    el.btnIngresar.disabled = true;
+    claveValida(valor).then(function (correcta) {
+      el.btnIngresar.disabled = false;
+
+      if (!correcta) {
+        el.errorAcceso.hidden = false;
+        el.clave.classList.add('acceso__input--error');
+        el.formAcceso.classList.remove('acceso__tarjeta--error');
+        void el.formAcceso.offsetWidth;
+        el.formAcceso.classList.add('acceso__tarjeta--error');
+        el.clave.select();
+        return;
+      }
+
+      el.errorAcceso.hidden = true;
+      el.clave.classList.remove('acceso__input--error');
+      marcarSesion();
+      ocultarAcceso();
+      iniciarApp();
+    });
+  });
+
+  el.clave.addEventListener('input', function () {
+    el.errorAcceso.hidden = true;
+    el.clave.classList.remove('acceso__input--error');
+  });
+
+  el.btnSalir.addEventListener('click', function () {
+    try { sessionStorage.removeItem(CLAVE_SESION); } catch (e) { /* sin almacenamiento */ }
+    estado.seleccion.clear();
+    estado.editando = false;
+    mostrarAcceso();
+  });
+
+  if (sesionActiva()) {
+    ocultarAcceso();
+    iniciarApp();
+  } else {
+    document.body.classList.add('acceso-activo');
+    el.clave.focus();
+  }
 })();

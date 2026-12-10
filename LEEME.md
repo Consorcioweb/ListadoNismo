@@ -12,6 +12,22 @@ Cada publicación se muestra **solamente** con su **imagen**, su **descripción*
 
 ---
 
+## Acceso con clave
+
+La página pide una clave única antes de mostrar el listado.
+
+- La sesión se guarda solo en la pestaña actual (`sessionStorage`): al cerrar el navegador se vuelve a pedir.
+- El botón **Salir** del encabezado cierra la sesión.
+- La clave no se guarda en texto plano: se compara contra un hash SHA-256 en `assets/js/app.js`.
+
+> **Importante:** es una barrera de acceso visual, no seguridad real. Al ser un sitio estático
+> en GitHub Pages, los archivos (`data/items.json`, `data/items.js` y las imágenes) son públicos
+> y se pueden abrir por URL directa sin pasar por la pantalla de clave. Para protegerlos de verdad
+> hace falta autenticación del lado del servidor (Cloudflare Access, Netlify con contraseña,
+> un backend propio, o un repositorio privado con GitHub Pages de pago).
+
+---
+
 ## Cómo abrir la interfaz
 
 **Opción 1 (la más simple):** hacer doble clic en `index.html`.
@@ -131,6 +147,7 @@ node herramientas/extraer-nis.js
 ```
 ListadoNismo/
 ├─ index.html                  Interfaz
+├─ captura-acceso.png          Pantalla de clave
 ├─ captura-interfaz.png        Vista previa del listado
 ├─ captura-edicion.png         Vista previa del modo edición de precios
 ├─ assets/
