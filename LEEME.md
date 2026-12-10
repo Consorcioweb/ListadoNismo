@@ -248,6 +248,30 @@ Una nueva extracción con `herramientas/extraer.js` reemplaza los precios por lo
 
 ---
 
+## Inventario: número de parte y cantidad
+
+Cada publicación muestra el **número de parte** y la **cantidad disponible**, tomados de
+`InventarioRepuestos2026.xlsx` (hoja de inventario):
+
+| Columna | Dato |
+| --- | --- |
+| A | NIS |
+| B | N° de parte |
+| E | Cantidad (Caracas) |
+
+```bash
+node herramientas/agregar-inventario.js
+```
+
+- Busca el NIS de cada publicación en la columna A y agrega el parte (B) y la cantidad (E).
+- Si el NIS no está en el inventario, la tarjeta muestra **«Sin N° de parte»**.
+- Lee el `.xlsx` directamente, sin librerías externas.
+- Después de una extracción nueva: `extraer.js` → `extraer-nis.js` → `agregar-inventario.js`.
+- Si hay NIS repetidos en el inventario, se suman las cantidades.
+- El archivo del inventario **no se publica** en el repositorio (datos internos).
+
+---
+
 ## Código NIS en cada título
 
 Cada publicación muestra su código **NIS** (formato `NIS000000`) debajo del título.
@@ -285,6 +309,7 @@ ListadoNismo/
 ├─ herramientas/
 │  ├─ extraer.js               Extractor de Mercado Libre (Playwright)
 │  ├─ extraer-nis.js           Lee el NIS de cada descripción
+│  ├─ agregar-inventario.js    Agrega número de parte y cantidad desde el Excel
 │  ├─ generar-demo.js          Datos de ejemplo (requiere --confirmar)
 │  └─ servidor.js              Servidor local opcional
 ├─ servidor/

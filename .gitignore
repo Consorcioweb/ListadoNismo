@@ -17,3 +17,6 @@ servidor/estado.json
 servidor/usuarios.json
 servidor/*.tmp
 
+
+# Inventario de origen (datos internos, no se publica)
+InventarioRepuestos*.xlsx

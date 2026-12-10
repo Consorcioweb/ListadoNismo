@@ -133,7 +133,9 @@ function itemsActuales() {
         imagen: item.imagen || '',
         pagina: item.pagina || 1,
         url: item.url || '',
-        nis: item.nis || null
+        nis: item.nis || null,
+        parte: item.parte || '',
+        cantidad: item.cantidad != null ? item.cantidad : null
       };
     });
 }

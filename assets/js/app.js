@@ -129,6 +129,12 @@
     }
   }
 
+  function formatearCantidad(valor) {
+    if (valor == null || !isFinite(Number(valor))) return '';
+    var numero = Number(valor);
+    return numero % 1 === 0 ? String(numero) : numero.toFixed(2).replace('.', ',');
+  }
+
   function buscarItem(id) {
     for (var i = 0; i < estado.items.length; i++) {
       if (estado.items[i].id === id) return estado.items[i];
@@ -252,7 +258,13 @@
       imagen: bruto.imagen || bruto.imagenUrl || '',
       pagina: Number(bruto.pagina) || 1,
       url: bruto.url || '',
-      nis: normalizarNis(bruto.nis)
+      nis: normalizarNis(bruto.nis),
+      parte: String(bruto.parte == null ? '' : bruto.parte).trim(),
+      cantidad: (function () {
+        if (bruto.cantidad == null || bruto.cantidad === '') return null;
+        var n = Number(String(bruto.cantidad).replace(',', '.'));
+        return isFinite(n) ? n : null;
+      })()
     };
   }
 
@@ -343,7 +355,7 @@
       if (estado.eliminadas.has(item.id)) return false;
       if (estado.pagina !== 'todas' && String(item.pagina) !== String(estado.pagina)) return false;
       if (consulta) {
-        var texto = normalizar(item.descripcion) + ' ' + normalizar(item.nis);
+        var texto = normalizar(item.descripcion) + ' ' + normalizar(item.nis) + ' ' + normalizar(item.parte);
         if (texto.indexOf(consulta) === -1) return false;
       }
       return true;
@@ -460,9 +472,27 @@
     nis.textContent = item.nis || 'Sin NIS';
     nis.title = item.nis ? 'Código NIS de la publicación' : 'La descripción de esta publicación no incluye un código NIS';
 
+    var datos = document.createElement('div');
+    datos.className = 'tarjeta__datos';
+
+    var parte = document.createElement('span');
+    parte.className = 'tarjeta__parte' + (item.parte ? '' : ' tarjeta__parte--vacio');
+    parte.textContent = item.parte || 'Sin N° de parte';
+    parte.title = item.parte ? 'Número de parte' : 'No figura en el inventario';
+    datos.appendChild(parte);
+
+    if (item.cantidad != null) {
+      var cantidad = document.createElement('span');
+      cantidad.className = 'tarjeta__cantidad' + (item.cantidad <= 0 ? ' tarjeta__cantidad--cero' : '');
+      cantidad.textContent = 'Cant. ' + formatearCantidad(item.cantidad);
+      cantidad.title = 'Cantidad en inventario';
+      datos.appendChild(cantidad);
+    }
+
     cuerpo.appendChild(precio);
     cuerpo.appendChild(descripcion);
     cuerpo.appendChild(nis);
+    cuerpo.appendChild(datos);
 
     articulo.appendChild(figura);
     articulo.appendChild(cuerpo);
@@ -897,6 +927,8 @@
         id: item.id,
         descripcion: item.descripcion,
         nis: item.nis,
+        parte: item.parte,
+        cantidad: item.cantidad,
         precio: item.precio,
         moneda: item.moneda,
         imagen: item.imagen,
