@@ -256,9 +256,13 @@
     var demo = false;
 
     // Si el archivo data/items.js es más reciente que lo guardado (por ejemplo,
-    // después de volver a ejecutar el extractor), el archivo manda.
-    var archivoMasNuevo = !!(guardadas && archivo && archivo.generado &&
-      guardadas.generado !== archivo.generado);
+    // después de volver a ejecutar el extractor o de publicar cambios), el archivo manda.
+    var archivoMasNuevo = false;
+    if (guardadas && archivo && archivo.generado) {
+      var horaGuardada = Date.parse(guardadas.generado) || 0;
+      var horaArchivo = Date.parse(archivo.generado) || 0;
+      archivoMasNuevo = horaArchivo > horaGuardada;
+    }
 
     if (archivoMasNuevo && listaArchivo && listaArchivo.length) {
       origen = listaArchivo;
