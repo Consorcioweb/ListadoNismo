@@ -10,6 +10,7 @@
   var CLAVE_ELIMINADAS = 'listadonismo:eliminadas:v2';
   var CLAVE_ITEMS = 'listadonismo:items:v1';
   var CLAVE_PRECIOS = 'listadonismo:precios:v1';
+  var CLAVE_CANTIDADES = 'listadonismo:cantidades:v1';
 
   var modoApi = false;
   var firmaActual = '';
@@ -41,6 +42,7 @@
     eliminadas: new Set(),
     preciosBase: new Map(),
     editando: false,
+    editandoCantidad: false,
     consulta: '',
     orden: 'precio-desc',
     pagina: 'todas'
@@ -58,6 +60,9 @@
     btnSeleccionarTodo: document.getElementById('btnSeleccionarTodo'),
     btnEditarPrecios: document.getElementById('btnEditarPrecios'),
     btnEditarPreciosTexto: document.getElementById('btnEditarPreciosTexto'),
+    btnEditarCantidades: document.getElementById('btnEditarCantidades'),
+    btnEditarCantidadesTexto: document.getElementById('btnEditarCantidadesTexto'),
+    avisoCantidad: document.getElementById('avisoCantidad'),
     btnCancelarEdicion: document.getElementById('btnCancelarEdicion'),
     btnRestaurarPrecios: document.getElementById('btnRestaurarPrecios'),
     avisoEdicion: document.getElementById('avisoEdicion'),
@@ -308,8 +313,9 @@
       origen = listaArchivo;
       demo = !!archivo.demo;
       guardarClave(CLAVE_ITEMS, { items: origen, demo: demo, generado: archivo.generado });
-      // Una extracción nueva es la fuente de verdad también para los precios
+      // Una extracción nueva es la fuente de verdad también para precios y cantidades
       guardarClave(CLAVE_PRECIOS, {});
+      guardarClave(CLAVE_CANTIDADES, {});
     } else if (guardadas && Array.isArray(guardadas.items) && guardadas.items.length) {
       origen = guardadas.items;
       demo = !!guardadas.demo;
@@ -326,6 +332,7 @@
       estado.preciosBase.set(item.id, item.precio);
     });
     aplicarPreciosGuardados();
+    aplicarCantidadesGuardadas();
 
     // El contador de eliminadas arranca en cero: se descarta el historial anterior
     try { localStorage.removeItem('listadonismo:eliminadas:v1'); } catch (e) { /* sin almacenamiento */ }
@@ -491,7 +498,43 @@
       datos.appendChild(ubicacion);
     }
 
-    if (item.cantidad != null) {
+    if (estado.editandoCantidad) {
+      var editorCantidad = document.createElement('span');
+      editorCantidad.className = 'cantidad-editor';
+
+      var etiquetaCantidad = document.createElement('span');
+      etiquetaCantidad.className = 'cantidad-editor__etiqueta';
+      etiquetaCantidad.textContent = 'Cant.';
+
+      var entradaCantidad = document.createElement('input');
+      entradaCantidad.type = 'text';
+      entradaCantidad.inputMode = 'numeric';
+      entradaCantidad.autocomplete = 'off';
+      entradaCantidad.className = 'cantidad-editor__input';
+      entradaCantidad.value = item.cantidad == null ? '' : String(item.cantidad);
+      entradaCantidad.dataset.id = item.id;
+      entradaCantidad.setAttribute('aria-label', 'Cantidad de ' + item.descripcion);
+
+      entradaCantidad.addEventListener('input', function () {
+        entradaCantidad.classList.remove('cantidad-editor__input--error');
+      });
+      entradaCantidad.addEventListener('click', function (evento) { evento.stopPropagation(); });
+      entradaCantidad.addEventListener('keydown', function (evento) {
+        if (evento.key === 'Enter') {
+          evento.preventDefault();
+          evento.stopPropagation();
+          guardarCantidades();
+        } else if (evento.key === 'Escape') {
+          evento.preventDefault();
+          evento.stopPropagation();
+          cancelarEdicion();
+        }
+      });
+
+      editorCantidad.appendChild(etiquetaCantidad);
+      editorCantidad.appendChild(entradaCantidad);
+      datos.appendChild(editorCantidad);
+    } else if (item.cantidad != null) {
       var cantidad = document.createElement('span');
       cantidad.className = 'tarjeta__cantidad' + (item.cantidad <= 0 ? ' tarjeta__cantidad--cero' : '');
       cantidad.textContent = 'Cant. ' + formatearCantidad(item.cantidad);
@@ -508,7 +551,7 @@
     articulo.appendChild(cuerpo);
 
     articulo.addEventListener('click', function () {
-      if (estado.editando) return;
+      if (enEdicion()) return;
       alternarSeleccion(item.id);
     });
 
@@ -569,27 +612,38 @@
     el.btnEliminar.disabled = n === 0;
     el.btnEliminarTexto.textContent = n > 0 ? 'Eliminar (' + n + ')' : 'Eliminar';
 
+    var editando = enEdicion();
+
     document.body.classList.toggle('modo-edicion', estado.editando);
+    document.body.classList.toggle('modo-edicion-cantidad', estado.editandoCantidad);
     el.avisoEdicion.hidden = !estado.editando;
+    el.avisoCantidad.hidden = !estado.editandoCantidad;
+
     el.btnEditarPrecios.setAttribute('aria-pressed', estado.editando ? 'true' : 'false');
     el.btnEditarPreciosTexto.textContent = estado.editando ? 'Guardar precios' : 'Editar precios';
-    el.btnCancelarEdicion.hidden = !estado.editando;
+    el.btnEditarPrecios.disabled = estado.editandoCantidad;
+
+    el.btnEditarCantidades.setAttribute('aria-pressed', estado.editandoCantidad ? 'true' : 'false');
+    el.btnEditarCantidadesTexto.textContent = estado.editandoCantidad ? 'Guardar cantidades' : 'Editar cantidades';
+    el.btnEditarCantidades.disabled = estado.editando;
+
+    el.btnCancelarEdicion.hidden = !editando;
 
     var preciosEditados = Object.keys(leerClave(CLAVE_PRECIOS) || {}).length;
-    el.btnRestaurarPrecios.hidden = modoApi || estado.editando || preciosEditados === 0;
+    el.btnRestaurarPrecios.hidden = modoApi || editando || preciosEditados === 0;
     if (preciosEditados) {
       el.btnRestaurarPrecios.textContent = 'Restaurar precios (' + preciosEditados + ')';
     }
 
-    // Mientras se editan precios no se permiten acciones que descarten los cambios
-    el.buscar.disabled = estado.editando;
-    el.orden.disabled = estado.editando;
-    el.pagina.disabled = estado.editando;
-    el.btnSeleccionarTodo.disabled = estado.editando || visiblesN === 0;
-    el.btnEliminar.disabled = estado.editando || n === 0;
-    el.btnImportar.disabled = estado.editando;
-    if (el.btnExportar) el.btnExportar.disabled = estado.editando;
-    if (el.btnPublicar) el.btnPublicar.disabled = estado.editando;
+    // Mientras se edita no se permiten acciones que descarten los cambios
+    el.buscar.disabled = editando;
+    el.orden.disabled = editando;
+    el.pagina.disabled = editando;
+    el.btnSeleccionarTodo.disabled = editando || visiblesN === 0;
+    el.btnEliminar.disabled = editando || n === 0;
+    el.btnImportar.disabled = editando;
+    if (el.btnExportar) el.btnExportar.disabled = editando;
+    if (el.btnPublicar) el.btnPublicar.disabled = editando;
   }
 
   function escaparHtml(texto) {
@@ -705,12 +759,33 @@
     });
   }
 
+  function aplicarCantidadesGuardadas() {
+    var guardadas = leerClave(CLAVE_CANTIDADES);
+    if (!guardadas || typeof guardadas !== 'object') return;
+
+    Object.keys(guardadas).forEach(function (id) {
+      var item = buscarItem(id);
+      if (!item) return;
+      if (guardadas[id] === null) {
+        item.cantidad = null;
+        return;
+      }
+      var valor = Number(guardadas[id]);
+      if (isFinite(valor) && valor >= 0) item.cantidad = valor;
+    });
+  }
+
+  function enEdicion() {
+    return estado.editando || estado.editandoCantidad;
+  }
+
   function entrarEdicion() {
     if (!visibles().length) {
       mostrarToast('No hay publicaciones para editar');
       return;
     }
     estado.editando = true;
+    estado.editandoCantidad = false;
     estado.seleccion.clear();
     render();
 
@@ -722,8 +797,9 @@
   }
 
   function cancelarEdicion() {
-    if (!estado.editando) return;
+    if (!enEdicion()) return;
     estado.editando = false;
+    estado.editandoCantidad = false;
     render();
     mostrarToast('Edición cancelada');
   }
@@ -855,6 +931,144 @@
   }
 
   /* ---------------------------------------------------------
+     Edición de cantidades
+     --------------------------------------------------------- */
+
+  function entrarEdicionCantidades() {
+    if (!visibles().length) {
+      mostrarToast('No hay publicaciones para editar');
+      return;
+    }
+    estado.editando = false;
+    estado.editandoCantidad = true;
+    estado.seleccion.clear();
+    render();
+
+    var primero = el.grilla.querySelector('.cantidad-editor__input');
+    if (primero) {
+      primero.focus();
+      primero.select();
+    }
+  }
+
+  function guardarCantidades() {
+    var entradas = Array.prototype.slice.call(el.grilla.querySelectorAll('.cantidad-editor__input'));
+    if (!entradas.length) {
+      estado.editandoCantidad = false;
+      render();
+      return;
+    }
+
+    var invalidos = [];
+    var analizados = [];
+
+    entradas.forEach(function (entrada) {
+      var item = buscarItem(entrada.dataset.id);
+      if (!item) return;
+
+      var texto = String(entrada.value == null ? '' : entrada.value).trim();
+      var cantidad = null;
+
+      if (texto !== '') {
+        if (!/^\d+$/.test(texto)) {
+          invalidos.push(entrada);
+          return;
+        }
+        cantidad = Number(texto);
+        if (!isFinite(cantidad) || cantidad < 0 || cantidad > 1e6) {
+          invalidos.push(entrada);
+          return;
+        }
+      }
+
+      entrada.classList.remove('cantidad-editor__input--error');
+      analizados.push({ item: item, valor: cantidad });
+    });
+
+    if (invalidos.length) {
+      invalidos.forEach(function (entrada) {
+        entrada.classList.add('cantidad-editor__input--error');
+      });
+      invalidos[0].focus();
+      mostrarToast('Revisá las cantidades marcadas en rojo (números enteros)');
+      return;
+    }
+
+    var cambios = [];
+    analizados.forEach(function (par) {
+      if (par.valor !== par.item.cantidad) {
+        cambios.push({ id: par.item.id, antes: par.item.cantidad, despues: par.valor });
+        par.item.cantidad = par.valor;
+      }
+    });
+
+    if (modoApi) {
+      if (!cambios.length) {
+        estado.editandoCantidad = false;
+        render();
+        mostrarToast('No hubo cambios de cantidad');
+        return;
+      }
+
+      estado.editandoCantidad = false;
+      render();
+
+      api('/api/cantidades', {
+        method: 'POST',
+        body: JSON.stringify({
+          cambios: cambios.map(function (cambio) {
+            return { id: cambio.id, cantidad: cambio.despues };
+          })
+        })
+      })
+        .then(function (datos) {
+          estado.items = normalizarLista(datos.items);
+          firmaActual = firmaDe(estado.items);
+          render();
+          mostrarToast(cambios.length + (cambios.length === 1 ? ' cantidad actualizada' : ' cantidades actualizadas'));
+        })
+        .catch(function (error) {
+          cambios.forEach(function (cambio) {
+            var item = buscarItem(cambio.id);
+            if (item) item.cantidad = cambio.antes;
+          });
+          render();
+          mostrarToast(error.message);
+        });
+      return;
+    }
+
+    var guardadas = leerClave(CLAVE_CANTIDADES) || {};
+    cambios.forEach(function (cambio) {
+      guardadas[cambio.id] = cambio.despues;
+    });
+    guardarClave(CLAVE_CANTIDADES, guardadas);
+
+    estado.editandoCantidad = false;
+    render();
+
+    if (!cambios.length) {
+      mostrarToast('No hubo cambios de cantidad');
+      return;
+    }
+
+    mostrarToast(
+      cambios.length + (cambios.length === 1 ? ' cantidad actualizada' : ' cantidades actualizadas'),
+      'Deshacer',
+      function () {
+        var actuales = leerClave(CLAVE_CANTIDADES) || {};
+        cambios.forEach(function (cambio) {
+          var item = buscarItem(cambio.id);
+          if (item) item.cantidad = cambio.antes;
+          actuales[cambio.id] = cambio.antes;
+        });
+        guardarClave(CLAVE_CANTIDADES, actuales);
+        render();
+      }
+    );
+  }
+
+  /* ---------------------------------------------------------
      Toast
      --------------------------------------------------------- */
 
@@ -913,6 +1127,7 @@
           estado.preciosBase.set(item.id, item.precio);
         });
         guardarClave(CLAVE_PRECIOS, {});
+        guardarClave(CLAVE_CANTIDADES, {});
         el.avisoDemo.hidden = true;
 
         guardarClave(CLAVE_ITEMS, {
@@ -1001,6 +1216,11 @@
     else entrarEdicion();
   });
 
+  el.btnEditarCantidades.addEventListener('click', function () {
+    if (estado.editandoCantidad) guardarCantidades();
+    else entrarEdicionCantidades();
+  });
+
   el.btnCancelarEdicion.addEventListener('click', cancelarEdicion);
 
   el.btnImportar.addEventListener('click', function () { el.archivo.click(); });
@@ -1027,7 +1247,7 @@
 
   document.addEventListener('keydown', function (evento) {
     if (evento.key === 'Escape') {
-      if (estado.editando) {
+      if (enEdicion()) {
         cancelarEdicion();
         return;
       }
@@ -1038,7 +1258,7 @@
     }
 
     if ((evento.ctrlKey || evento.metaKey) && evento.key.toLowerCase() === 'a') {
-      if (estado.editando) return;
+      if (enEdicion()) return;
       var activo = document.activeElement;
       if (activo && (activo.tagName === 'INPUT' || activo.tagName === 'SELECT')) return;
       evento.preventDefault();
@@ -1274,6 +1494,7 @@
             estado.seleccion.clear();
             guardarClave(CLAVE_ELIMINADAS, []);
             guardarClave(CLAVE_PRECIOS, {});
+            guardarClave(CLAVE_CANTIDADES, {});
             estado.preciosBase = new Map();
             estado.items.forEach(function (item) { estado.preciosBase.set(item.id, item.precio); });
             guardarClave(CLAVE_ITEMS, {
@@ -1387,7 +1608,7 @@
     if (sondeoIniciado) return;
     sondeoIniciado = true;
     setInterval(function () {
-      if (estado.editando || !el.modalPublicar.hidden || !el.acceso.hidden) return;
+      if (enEdicion() || !el.modalPublicar.hidden || !el.acceso.hidden) return;
       cargarDesdeApi(true).catch(function () { /* sin conexión */ });
     }, 20000);
   }
@@ -1560,6 +1781,7 @@
   el.btnSalir.addEventListener('click', function () {
     estado.seleccion.clear();
     estado.editando = false;
+    estado.editandoCantidad = false;
 
     if (modoApi) {
       api('/api/logout', { method: 'POST' })

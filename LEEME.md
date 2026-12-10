@@ -246,6 +246,19 @@ solo se puede revertir con **Deshacer** mientras el aviso está visible.
 Para que esos cambios los vea todo el mundo usá **Publicar cambios** (ver más abajo).
 Una nueva extracción con `herramientas/extraer.js` reemplaza los precios por los de Mercado Libre.
 
+## Editar cantidades
+
+El botón **Editar cantidades** permite corregir el stock de cada publicación:
+
+1. Presioná **Editar cantidades**.
+2. Escribí la cantidad nueva (solo números enteros). Dejá el campo vacío para quitarla.
+3. Guardá con **Guardar cantidades** o `Enter`.
+4. `Esc` o **Cancelar** salen sin guardar.
+
+- En el **backend** (con usuarios) el cambio se guarda en el servidor y lo ve todo el mundo.
+- En el modo estático queda en el navegador hasta que uses **Publicar cambios**.
+- Los valores inválidos se marcan en rojo y el guardado se bloquea hasta corregirlos.
+
 ---
 
 ## Inventario: número de parte y cantidad

@@ -472,6 +472,22 @@ body.acceso-activo { overflow: hidden; }
 
 .btn--editar[aria-pressed="true"]:hover { background: #232a37; }
 
+.btn--cantidades {
+  background: #eef4ff;
+  border-color: #cfe0ff;
+  color: #1f4c9c;
+}
+
+.btn--cantidades:hover:not(:disabled) { background: #e2ecff; }
+
+.btn--cantidades[aria-pressed="true"] {
+  background: #1f4c9c;
+  border-color: #1f4c9c;
+  color: var(--blanco);
+}
+
+.btn--cantidades[aria-pressed="true"]:hover { background: #19417f; }
+
 .btn:disabled {
   opacity: .45;
   cursor: not-allowed;
@@ -781,6 +797,50 @@ body.acceso-activo { overflow: hidden; }
 .modo-edicion .tarjeta { cursor: default; }
 .modo-edicion .tarjeta__check { display: none; }
 .modo-edicion .tarjeta:hover .tarjeta__imagen { transform: none; }
+
+.modo-edicion-cantidad .tarjeta { cursor: default; }
+.modo-edicion-cantidad .tarjeta__check { display: none; }
+.modo-edicion-cantidad .tarjeta:hover .tarjeta__imagen { transform: none; }
+
+.cantidad-editor {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cantidad-editor__etiqueta {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--tenue);
+}
+
+.cantidad-editor__input {
+  width: 58px;
+  padding: 2px 6px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  color: var(--tinta);
+  border: 1.5px solid var(--borde-fuerte);
+  border-radius: 5px;
+  background: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.cantidad-editor__input:focus {
+  outline: none;
+  border-color: var(--tinta);
+  box-shadow: 0 0 0 2px rgba(255, 230, 0, .55);
+}
+
+.cantidad-editor__input--error {
+  border-color: var(--peligro);
+  background: var(--peligro-suave);
+  color: #b42318;
+}
 
 /* ---------- Estado vacío ---------- */
 

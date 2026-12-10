@@ -51,7 +51,7 @@ const TIPOS = {
    Estado persistente (precios, eliminados, historial)
    ------------------------------------------------------------ */
 
-let estado = { precios: {}, eliminados: {}, historial: [] };
+let estado = { precios: {}, cantidades: {}, eliminados: {}, historial: [] };
 let guardando = Promise.resolve();
 
 function cargarEstado() {
@@ -60,6 +60,7 @@ function cargarEstado() {
       const crudo = JSON.parse(fs.readFileSync(ESTADO_RUTA, 'utf8'));
       estado = {
         precios: crudo.precios && typeof crudo.precios === 'object' ? crudo.precios : {},
+        cantidades: crudo.cantidades && typeof crudo.cantidades === 'object' ? crudo.cantidades : {},
         eliminados: crudo.eliminados && typeof crudo.eliminados === 'object' ? crudo.eliminados : {},
         historial: Array.isArray(crudo.historial) ? crudo.historial : []
       };
@@ -125,6 +126,9 @@ function itemsActuales() {
     .filter(function (item) { return !estado.eliminados[item.id]; })
     .map(function (item) {
       const editado = estado.precios[item.id];
+      const cantidadEditada = Object.prototype.hasOwnProperty.call(estado.cantidades, item.id)
+        ? estado.cantidades[item.id]
+        : (item.cantidad != null ? item.cantidad : null);
       return {
         id: item.id,
         descripcion: item.descripcion,
@@ -136,7 +140,7 @@ function itemsActuales() {
         nis: item.nis || null,
         parte: item.parte || '',
         ubicacion: item.ubicacion || '',
-        cantidad: item.cantidad != null ? item.cantidad : null
+        cantidad: cantidadEditada
       };
     });
 }
@@ -422,6 +426,48 @@ async function manejarApi(peticion, respuesta, ruta) {
       else estado.precios[item.id] = precio;
 
       registrar(sesion.usuario, 'precio', item.id, antes, precio);
+      aplicados++;
+    }
+
+    if (!aplicados) return responderJson(respuesta, 200, { aplicados: 0 });
+
+    await guardarEstado();
+    return responderJson(respuesta, 200, { aplicados: aplicados, items: itemsActuales() });
+  }
+
+  if (ruta === '/api/cantidades' && metodo === 'POST') {
+    let cuerpo;
+    try { cuerpo = await leerCuerpo(peticion); }
+    catch (error) { return responderJson(respuesta, 400, { error: 'Datos inválidos' }); }
+
+    const cambios = Array.isArray(cuerpo.cambios) ? cuerpo.cambios : [];
+    if (!cambios.length) return responderJson(respuesta, 400, { error: 'Sin cambios' });
+
+    const base = itemsBase();
+    const porId = new Map(base.map(function (i) { return [i.id, i]; }));
+    let aplicados = 0;
+
+    for (const cambio of cambios) {
+      const item = porId.get(String(cambio.id));
+      if (!item) continue;
+
+      let cantidad = null;
+      if (cambio.cantidad !== null && cambio.cantidad !== '' && cambio.cantidad !== undefined) {
+        cantidad = Number(cambio.cantidad);
+        if (!isFinite(cantidad) || cantidad < 0 || cantidad > 1e6 || cantidad % 1 !== 0) continue;
+      }
+
+      const antes = Object.prototype.hasOwnProperty.call(estado.cantidades, item.id)
+        ? estado.cantidades[item.id]
+        : (item.cantidad != null ? item.cantidad : null);
+
+      if (antes === cantidad) continue;
+
+      const baseCantidad = item.cantidad != null ? item.cantidad : null;
+      if (baseCantidad === cantidad) delete estado.cantidades[item.id];
+      else estado.cantidades[item.id] = cantidad;
+
+      registrar(sesion.usuario, 'cantidad', item.id, antes, cantidad);
       aplicados++;
     }
 

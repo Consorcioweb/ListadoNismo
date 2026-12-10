@@ -125,6 +125,12 @@
           </svg>
           <span id="btnEditarPreciosTexto">Editar precios</span>
         </button>
+        <button type="button" class="btn btn--cantidades" id="btnEditarCantidades" aria-pressed="false">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h10"/>
+          </svg>
+          <span id="btnEditarCantidadesTexto">Editar cantidades</span>
+        </button>
         <button type="button" class="btn btn--fantasma" id="btnCancelarEdicion" hidden>Cancelar</button>
         <button type="button" class="btn btn--peligro" id="btnEliminar" disabled>
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
@@ -141,6 +147,12 @@
       <strong>Modo edición de precios.</strong>
       Cambiá los valores y presioná <strong>Guardar precios</strong> (o <kbd>Enter</kbd>). <kbd>Esc</kbd> cancela.
       Los cambios se guardan en este listado y en el JSON exportado; no modifican Mercado Libre.
+    </div>
+
+    <div class="aviso-edicion" id="avisoCantidad" hidden>
+      <strong>Modo edición de cantidades.</strong>
+      Cambiá los valores y presioná <strong>Guardar cantidades</strong> (o <kbd>Enter</kbd>). <kbd>Esc</kbd> cancela.
+      Dejá el campo vacío para quitar la cantidad.
     </div>
 
     <div class="resultado">
