@@ -1,6 +1,6 @@
-/* Archivo generado automáticamente. No editar a mano. */
+/* Archivo generado automáticamente por herramientas/extraer-nis.js */
 window.ITEMS = {
-  "generado": "2026-12-10T00:10:09.919Z",
+  "generado": "2026-12-09T23:24:45.776Z",
   "demo": false,
   "origen": [
     "https://vendedores.mercadolibre.com.ve/publicaciones?filters=OMNI_SUSPENDED_BY_USER&sort=BIGGEST_PRICE&tab=ALL&page=1",
@@ -12,7 +12,7 @@ window.ITEMS = {
     {
       "id": "MLV747311420",
       "descripcion": "Bomba De Aceite Para Honda Crv 2008",
-      "precio": 791.5,
+      "precio": 790,
       "moneda": "USD",
       "imagen": "data/img/MLV747311420.jpg",
       "pagina": 1,
@@ -57,7 +57,7 @@ window.ITEMS = {
       "imagen": "data/img/MLV772922159.jpg",
       "pagina": 1,
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV772922159",
-      "nis": ""
+      "nis": null
     },
     {
       "id": "MLV744815990",
@@ -67,7 +67,7 @@ window.ITEMS = {
       "imagen": "data/img/MLV744815990.jpg",
       "pagina": 1,
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV744815990",
-      "nis": ""
+      "nis": null
     },
     {
       "id": "MLV745658166",
@@ -97,7 +97,7 @@ window.ITEMS = {
       "imagen": "data/img/MLV747397232.jpg",
       "pagina": 1,
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV747397232",
-      "nis": ""
+      "nis": null
     },
     {
       "id": "MLV751500405",
@@ -127,7 +127,7 @@ window.ITEMS = {
       "imagen": "data/img/MLV467636880.jpg",
       "pagina": 1,
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV467636880",
-      "nis": ""
+      "nis": null
     },
     {
       "id": "MLV817593740",
@@ -547,7 +547,7 @@ window.ITEMS = {
       "imagen": "data/img/TR2232920011696530.jpg",
       "pagina": 2,
       "url": "https://www.mercadolibre.com.ve/publicaciones/MLVU3793793195/modificar/omni/product?item_id=MLV963324014",
-      "nis": ""
+      "nis": null
     },
     {
       "id": "MLV752665857",
@@ -567,7 +567,7 @@ window.ITEMS = {
       "imagen": "data/img/MLV870000212.jpg",
       "pagina": 2,
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV870000212",
-      "nis": ""
+      "nis": null
     },
     {
       "id": "MLV752677889",
@@ -827,7 +827,7 @@ window.ITEMS = {
       "imagen": "data/img/MLV747411652.jpg",
       "pagina": 3,
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV747411652",
-      "nis": ""
+      "nis": null
     },
     {
       "id": "MLV899273306",
@@ -1197,7 +1197,7 @@ window.ITEMS = {
       "imagen": "data/img/MLV747411570.jpg",
       "pagina": 4,
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV747411570",
-      "nis": ""
+      "nis": null
     },
     {
       "id": "MLV795723462",
