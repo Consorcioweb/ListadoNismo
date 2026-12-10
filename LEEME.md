@@ -107,6 +107,23 @@ sudo bash actualizar.sh
 El script hace copia de seguridad de `estado.json`, aborta si hay cambios locales en `data/`
 o si la actualización trae cambios en `data/`, y solo entonces actualiza el código y reinicia.
 
+### Restaurar datos
+
+Si hay que volver atrás con precios, cantidades o eliminaciones (se guardan en
+`/var/lib/listado-nismo/estado.json`, no en `data/`):
+
+```bash
+curl -fsSLO https://raw.githubusercontent.com/Consorcioweb/ListadoNismo/main/servidor/restaurar-datos.sh
+
+sudo bash restaurar-datos.sh                    # muestra el estado y los respaldos
+sudo bash restaurar-datos.sh --cantidades       # vuelve a las cantidades del inventario
+sudo bash restaurar-datos.sh --precios          # vuelve a los precios base
+sudo bash restaurar-datos.sh --todo             # precios, cantidades y eliminadas
+sudo bash restaurar-datos.sh --desde /root/backups-listado/estado-XXXX.json
+```
+
+Siempre guarda una copia del estado actual antes de tocar nada.
+
 ### Cambiar una clave
 
 ```bash
