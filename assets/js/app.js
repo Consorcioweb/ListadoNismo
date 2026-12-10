@@ -518,6 +518,7 @@
     el.btnEliminar.disabled = estado.editando || n === 0;
     el.btnImportar.disabled = estado.editando;
     if (el.btnExportar) el.btnExportar.disabled = estado.editando;
+    if (el.btnPublicar) el.btnPublicar.disabled = estado.editando;
   }
 
   function escaparHtml(texto) {
@@ -934,6 +935,273 @@
   botonExportar.addEventListener('click', exportar);
   document.querySelector('.barra__acciones').appendChild(botonExportar);
   el.btnExportar = botonExportar;
+
+  /* ---------------------------------------------------------
+     Publicar cambios en GitHub
+     --------------------------------------------------------- */
+
+  var REPO_GITHUB = 'Consorcioweb/ListadoNismo';
+  var RAMA_GITHUB = 'main';
+  var RUTA_GITHUB_JSON = 'data/items.json';
+  var RUTA_GITHUB_JS = 'data/items.js';
+  var CLAVE_TOKEN = 'listadonismo:github-token';
+  var CLAVE_LOGIN = 'listadonismo:github-login';
+
+  function leerToken() {
+    try { return localStorage.getItem(CLAVE_TOKEN) || ''; } catch (e) { return ''; }
+  }
+
+  function leerLogin() {
+    try { return localStorage.getItem(CLAVE_LOGIN) || ''; } catch (e) { return ''; }
+  }
+
+  function guardarToken(token, login) {
+    try {
+      localStorage.setItem(CLAVE_TOKEN, token);
+      if (login) localStorage.setItem(CLAVE_LOGIN, login);
+    } catch (e) { /* sin almacenamiento */ }
+  }
+
+  function olvidarToken() {
+    try {
+      localStorage.removeItem(CLAVE_TOKEN);
+      localStorage.removeItem(CLAVE_LOGIN);
+    } catch (e) { /* sin almacenamiento */ }
+  }
+
+  function base64Utf8(texto) {
+    var bytes = new TextEncoder().encode(texto);
+    var binario = '';
+    for (var i = 0; i < bytes.length; i++) binario += String.fromCharCode(bytes[i]);
+    return btoa(binario);
+  }
+
+  function cabecerasGitHub(token) {
+    return {
+      Authorization: 'Bearer ' + token,
+      Accept: 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28'
+    };
+  }
+
+  function mensajeErrorGitHub(estado, datos) {
+    if (estado === 401) return 'Token inválido o vencido.';
+    if (estado === 403) return 'El token no tiene permiso de escritura (Contents: Read and write).';
+    if (estado === 404) return 'No se encontró el repositorio o el archivo en GitHub.';
+    if (estado === 409) return 'El archivo cambió mientras publicabas. Volvé a intentar.';
+    if (datos && datos.message) return datos.message;
+    return 'GitHub respondió con error ' + estado + '.';
+  }
+
+  function publicarArchivo(token, ruta, contenido, mensaje) {
+    var url = 'https://api.github.com/repos/' + REPO_GITHUB + '/contents/' + ruta;
+
+    return fetch(url + '?ref=' + RAMA_GITHUB, { headers: cabecerasGitHub(token) })
+      .then(function (respuesta) {
+        if (respuesta.ok) return respuesta.json().then(function (datos) { return datos.sha; });
+        if (respuesta.status === 404) return null;
+        return respuesta.json().catch(function () { return {}; }).then(function (datos) {
+          throw new Error(mensajeErrorGitHub(respuesta.status, datos));
+        });
+      })
+      .then(function (sha) {
+        var cuerpo = { message: mensaje, content: base64Utf8(contenido), branch: RAMA_GITHUB };
+        if (sha) cuerpo.sha = sha;
+        return fetch(url, {
+          method: 'PUT',
+          headers: Object.assign({ 'Content-Type': 'application/json' }, cabecerasGitHub(token)),
+          body: JSON.stringify(cuerpo)
+        });
+      })
+      .then(function (respuesta) {
+        if (!respuesta.ok) {
+          return respuesta.json().catch(function () { return {}; }).then(function (datos) {
+            throw new Error(mensajeErrorGitHub(respuesta.status, datos));
+          });
+        }
+        return true;
+      });
+  }
+
+  function resumenPublicacion() {
+    var visibles = estado.items.filter(function (item) { return !estado.eliminadas.has(item.id); });
+    var eliminadas = estado.eliminadas.size;
+    var precios = Object.keys(leerClave(CLAVE_PRECIOS) || {}).length;
+    return {
+      visibles: visibles,
+      eliminadas: eliminadas,
+      precios: precios,
+      hayCambios: eliminadas > 0 || precios > 0
+    };
+  }
+
+  function estadoPublicacion(texto, tipo) {
+    el.pubEstado.textContent = texto || '';
+    el.pubEstado.className = 'modal__estado' + (tipo ? ' modal__estado--' + tipo : '');
+  }
+
+  function refrescarModalPublicar() {
+    var datos = resumenPublicacion();
+    var token = leerToken();
+    var login = leerLogin();
+
+    var partes = [];
+    if (datos.eliminadas) {
+      partes.push('<strong>' + datos.eliminadas + '</strong> ' +
+        (datos.eliminadas === 1 ? 'publicación eliminada' : 'publicaciones eliminadas'));
+    }
+    if (datos.precios) {
+      partes.push('<strong>' + datos.precios + '</strong> ' +
+        (datos.precios === 1 ? 'precio editado' : 'precios editados'));
+    }
+
+    if (datos.hayCambios) {
+      el.pubResumen.innerHTML = 'Se van a publicar en GitHub ' + partes.join(' y ') +
+        '. El listado resultante tendrá <strong>' + datos.visibles.length +
+        '</strong> publicaciones y lo verán todos los visitantes en 1–2 minutos.';
+    } else {
+      el.pubResumen.innerHTML = 'No hay cambios locales pendientes: el listado publicado ya tiene ' +
+        '<strong>' + datos.visibles.length + '</strong> publicaciones.';
+    }
+
+    el.pubConfirmar.disabled = !datos.hayCambios;
+    el.pubTokenBloque.hidden = !!token;
+    el.pubOlvidar.hidden = !token;
+
+    if (token) {
+      estadoPublicacion(login ? 'Token guardado para @' + login + '.' : 'Token guardado en este navegador.');
+    } else {
+      estadoPublicacion('');
+    }
+  }
+
+  function abrirModalPublicar() {
+    el.pubToken.value = '';
+    el.modalPublicar.hidden = false;
+    document.body.classList.add('modal-abierto');
+    refrescarModalPublicar();
+    if (!leerToken()) setTimeout(function () { el.pubToken.focus(); }, 60);
+  }
+
+  function cerrarModalPublicar() {
+    el.modalPublicar.hidden = true;
+    document.body.classList.remove('modal-abierto');
+    estadoPublicacion('');
+  }
+
+  function publicarCambios() {
+    var datos = resumenPublicacion();
+    if (!datos.hayCambios) return;
+
+    var token = leerToken() || el.pubToken.value.trim();
+    if (!token) {
+      estadoPublicacion('Ingresá tu token de GitHub.', 'error');
+      el.pubToken.focus();
+      return;
+    }
+
+    el.pubConfirmar.disabled = true;
+    el.pubCancelar.disabled = true;
+    estadoPublicacion('Verificando token…');
+
+    fetch('https://api.github.com/user', { headers: cabecerasGitHub(token) })
+      .then(function (respuesta) {
+        if (!respuesta.ok) throw new Error(mensajeErrorGitHub(respuesta.status, null));
+        return respuesta.json();
+      })
+      .then(function (usuario) {
+        guardarToken(token, usuario.login);
+        actualizarBotonPublicar();
+        estadoPublicacion('Publicando cambios de ' + datos.visibles.length + ' publicaciones…');
+
+        var paquete = {
+          generado: new Date().toISOString(),
+          demo: false,
+          origen: (window.ITEMS && window.ITEMS.origen) || [],
+          items: datos.visibles
+        };
+        var contenidoJson = JSON.stringify(paquete, null, 2);
+        var contenidoJs = '/* Archivo generado automáticamente. No editar a mano. */\nwindow.ITEMS = ' +
+          JSON.stringify(paquete, null, 2) + ';\n';
+
+        return publicarArchivo(token, RUTA_GITHUB_JSON, contenidoJson, 'Actualizar listado de publicaciones')
+          .then(function () {
+            estadoPublicacion('Guardando datos del listado…');
+            return publicarArchivo(token, RUTA_GITHUB_JS, contenidoJs, 'Actualizar listado de publicaciones');
+          })
+          .then(function () {
+            // Los cambios pasan a ser el estado publicado
+            estado.items = datos.visibles;
+            estado.eliminadas.clear();
+            estado.seleccion.clear();
+            guardarClave(CLAVE_ELIMINADAS, []);
+            guardarClave(CLAVE_PRECIOS, {});
+            estado.preciosBase = new Map();
+            estado.items.forEach(function (item) { estado.preciosBase.set(item.id, item.precio); });
+            guardarClave(CLAVE_ITEMS, {
+              items: estado.items,
+              demo: false,
+              generado: paquete.generado
+            });
+            render();
+
+            estadoPublicacion('¡Publicado! GitHub Pages lo muestra para todos en 1–2 minutos.', 'ok');
+            el.pubConfirmar.disabled = true;
+            el.pubCancelar.disabled = false;
+
+            mostrarToast('Cambios publicados en GitHub');
+            setTimeout(cerrarModalPublicar, 2600);
+          });
+      })
+      .catch(function (error) {
+        estadoPublicacion(error.message || 'No se pudo publicar.', 'error');
+        el.pubConfirmar.disabled = false;
+        el.pubCancelar.disabled = false;
+      });
+  }
+
+  document.querySelector('.barra__acciones').insertAdjacentHTML('beforeend',
+    '<button type="button" class="btn btn--publicar" id="btnPublicar" ' +
+    'title="Guardar los cambios en GitHub para que los vean todos">' +
+    '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" ' +
+    'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M12 16V4m0 0 4 4m-4-4L8 8"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>' +
+    '</svg><span>Publicar cambios</span></button>');
+
+  el.btnPublicar = document.getElementById('btnPublicar');
+  el.btnPublicar.addEventListener('click', abrirModalPublicar);
+
+  function actualizarBotonPublicar() {
+    var modoAdmin = !!leerToken() || /[?&]admin=1\b/.test(window.location.search);
+    el.btnPublicar.hidden = !modoAdmin;
+  }
+  actualizarBotonPublicar();
+
+  el.modalPublicar = document.getElementById('modalPublicar');
+  el.pubResumen = document.getElementById('pubResumen');
+  el.pubTokenBloque = document.getElementById('pubTokenBloque');
+  el.pubToken = document.getElementById('pubToken');
+  el.pubEstado = document.getElementById('pubEstado');
+  el.pubConfirmar = document.getElementById('pubConfirmar');
+  el.pubCancelar = document.getElementById('pubCancelar');
+  el.pubOlvidar = document.getElementById('pubOlvidar');
+
+  el.pubConfirmar.addEventListener('click', publicarCambios);
+  el.pubCancelar.addEventListener('click', cerrarModalPublicar);
+  el.pubOlvidar.addEventListener('click', function () {
+    olvidarToken();
+    el.pubToken.value = '';
+    actualizarBotonPublicar();
+    refrescarModalPublicar();
+    el.pubToken.focus();
+    estadoPublicacion('Token olvidado.');
+  });
+  el.modalPublicar.addEventListener('click', function (evento) {
+    if (evento.target === el.modalPublicar) cerrarModalPublicar();
+  });
+  document.addEventListener('keydown', function (evento) {
+    if (evento.key === 'Escape' && !el.modalPublicar.hidden) cerrarModalPublicar();
+  });
 
   /* ---------------------------------------------------------
      Acceso con clave

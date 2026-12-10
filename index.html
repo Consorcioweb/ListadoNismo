@@ -161,6 +161,34 @@
     <div class="marca-agua" id="marcaAgua" role="contentinfo">Realizado por Consorcioweb</div>
   </div>
 
+  <!-- Publicar cambios en GitHub (visible para todos) -->
+  <div class="modal" id="modalPublicar" hidden>
+    <div class="modal__caja" role="dialog" aria-modal="true" aria-labelledby="pubTitulo">
+      <h2 class="modal__titulo" id="pubTitulo">Publicar cambios</h2>
+      <p class="modal__texto" id="pubResumen"></p>
+
+      <div class="modal__campo" id="pubTokenBloque">
+        <label class="modal__etiqueta" for="pubToken">Token de GitHub</label>
+        <input class="modal__input" id="pubToken" type="password" autocomplete="off" spellcheck="false"
+               placeholder="github_pat_…">
+        <p class="modal__ayuda">
+          Token fine‑grained con permiso <strong>Contents: Read and write</strong> solo en
+          <code>Consorcioweb/ListadoNismo</code>.
+          <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Crear token</a>
+        </p>
+      </div>
+
+      <p class="modal__estado" id="pubEstado" role="status"></p>
+
+      <div class="modal__acciones">
+        <button type="button" class="btn btn--fantasma" id="pubOlvidar" hidden>Olvidar token</button>
+        <span class="modal__espacio"></span>
+        <button type="button" class="btn btn--fantasma" id="pubCancelar">Cancelar</button>
+        <button type="button" class="btn btn--oscuro" id="pubConfirmar">Publicar ahora</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite" hidden>
     <span id="toastTexto"></span>
     <button type="button" class="toast__accion" id="toastAccion" hidden>Deshacer</button>

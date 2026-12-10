@@ -28,6 +28,37 @@ La página pide una clave única antes de mostrar el listado.
 
 ---
 
+## Publicar cambios para todos
+
+Las ediciones de precio y las eliminaciones se guardan primero en el navegador. Para que las vea
+todo el mundo hay que **publicarlas**: el botón **Publicar cambios** escribe `data/items.json` y
+`data/items.js` en el repositorio de GitHub y Pages se actualiza en 1–2 minutos.
+
+### Preparar el token (una sola vez)
+
+El botón solo aparece cuando este navegador tiene un token guardado, o si abrís el sitio con
+`?admin=1`. Para crearlo:
+
+1. Entrá a <https://github.com/settings/personal-access-tokens/new>.
+2. **Repository access:** *Only select repositories* → `Consorcioweb/ListadoNismo`.
+3. **Permissions → Repository permissions → Contents:** *Read and write*.
+4. Generá el token y pegalo en el cuadro de **Publicar cambios**.
+
+El token queda guardado solo en este navegador (`localStorage`), nunca en el repositorio.
+Con **Olvidar token** se borra.
+
+### Flujo
+
+1. Editá precios y/o eliminá publicaciones.
+2. Presioná **Publicar cambios** (o abrí el sitio con `?admin=1`).
+3. Revisá el resumen y confirmá con **Publicar ahora**.
+4. Esperá 1–2 minutos: el listado queda actualizado para todos los visitantes.
+
+> Si el token no tiene permiso de escritura, GitHub devuelve 403 y el modal lo indica.
+> Si cambiaste el repositorio, ajustá `REPO_GITHUB` en `assets/js/app.js`.
+
+---
+
 ## Cómo abrir la interfaz
 
 **Opción 1 (la más simple):** hacer doble clic en `index.html`.
@@ -119,6 +150,7 @@ El botón **Editar precios** convierte cada precio en un campo editable:
 Las publicaciones eliminadas y los precios editados se recuerdan en el navegador (`localStorage`),
 así que al volver a abrir la página se mantienen. La eliminación es definitiva dentro del listado:
 solo se puede revertir con **Deshacer** mientras el aviso está visible.
+Para que esos cambios los vea todo el mundo usá **Publicar cambios** (ver más abajo).
 Una nueva extracción con `herramientas/extraer.js` reemplaza los precios por los de Mercado Libre.
 
 ---
