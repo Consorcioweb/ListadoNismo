@@ -22,7 +22,11 @@
     return fetch(ruta, config).then(function (respuesta) {
       return respuesta.json().catch(function () { return {}; }).then(function (datos) {
         if (!respuesta.ok) {
-          var error = new Error((datos && datos.error) || 'Error de conexión con el servidor');
+          var mensaje = (datos && datos.error) || 'Error de conexión con el servidor';
+          if (respuesta.status === 404) {
+            mensaje = 'El servidor no está actualizado. Reiniciá el servicio y volvé a intentar.';
+          }
+          var error = new Error(mensaje);
           error.estado = respuesta.status;
           throw error;
         }
