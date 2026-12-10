@@ -95,6 +95,21 @@ volumen y apuntar `ESTADO_PATH` / `USUARIOS_PATH` ahí (por ejemplo `/var/data/.
 > Si ya existe `usuarios.json`, `ADMIN_CLAVE` no cambia la clave: usá
 > `node servidor/crear-usuario.js admin NuevaClave admin` para actualizarla.
 
+### Cambiar una clave
+
+```bash
+# En el VPS (los datos están en /var/lib/listado-nismo)
+sudo -u listado env USUARIOS_PATH=/var/lib/listado-nismo/usuarios.json \
+  node /opt/listado-nismo/servidor/crear-usuario.js admin "NuevaClaveSegura" admin
+sudo systemctl restart listado-nismo
+```
+
+El servidor recarga `usuarios.json` cuando cambia, así que después de la primera actualización
+del código ya no hace falta reiniciar para cambiar claves.
+
+Para empezar de cero con los usuarios: borrá `/var/lib/listado-nismo/usuarios.json`,
+cambiá `ADMIN_CLAVE` en `/etc/listado-nismo.env` y reiniciá el servicio.
+
 ### Seguridad
 
 - Claves con `scrypt` + sal, sesiones en memoria y límite de intentos por IP.

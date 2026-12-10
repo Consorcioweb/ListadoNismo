@@ -177,9 +177,31 @@ function cargarUsuarios() {
   return usuarios;
 }
 
-const usuarios = cargarUsuarios();
+let usuarios = cargarUsuarios();
+let usuariosMtime = 0;
+
+try { usuariosMtime = fs.statSync(USUARIOS_RUTA).mtimeMs; } catch (e) { usuariosMtime = 0; }
+
+// Recarga usuarios.json si cambió (permite cambiar claves sin reiniciar)
+function recargarUsuarios() {
+  let mtime = 0;
+  try { mtime = fs.statSync(USUARIOS_RUTA).mtimeMs; } catch (e) { return; }
+  if (!mtime || mtime === usuariosMtime) return;
+
+  try {
+    const lista = JSON.parse(fs.readFileSync(USUARIOS_RUTA, 'utf8'));
+    if (Array.isArray(lista) && lista.length) {
+      usuarios = lista;
+      usuariosMtime = mtime;
+      console.log('Usuarios recargados desde ' + USUARIOS_RUTA);
+    }
+  } catch (error) {
+    console.error('No se pudieron recargar los usuarios:', error.message);
+  }
+}
 
 function buscarUsuario(nombre) {
+  recargarUsuarios();
   const buscado = String(nombre || '').toLowerCase();
   return usuarios.find(function (u) { return u.usuario.toLowerCase() === buscado; });
 }
