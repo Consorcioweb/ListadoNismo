@@ -257,13 +257,15 @@ Cada publicación muestra el **número de parte** y la **cantidad disponible**, 
 | --- | --- |
 | A | NIS |
 | B | N° de parte |
+| C | Ubicación |
 | E | Cantidad (Caracas) |
 
 ```bash
 node herramientas/agregar-inventario.js
 ```
 
-- Busca el NIS de cada publicación en la columna A y agrega el parte (B) y la cantidad (E).
+- Busca el NIS de cada publicación en la columna A y agrega el parte (B), la ubicación (C)
+  y la cantidad (E).
 - Si el NIS no está en el inventario, la tarjeta muestra **«Sin N° de parte»**.
 - Lee el `.xlsx` directamente, sin librerías externas.
 - Después de una extracción nueva: `extraer.js` → `extraer-nis.js` → `agregar-inventario.js`.

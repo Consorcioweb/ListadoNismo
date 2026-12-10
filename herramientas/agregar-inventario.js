@@ -8,10 +8,11 @@
      node herramientas/agregar-inventario.js InventarioRepuestos2026.xlsx
 
    Columnas del Excel (hoja de inventario):
-     A = NIS          B = N° DE PARTE        E = cantidad (Caracas)
+     A = NIS          B = N° DE PARTE        C = ubicación
+     E = cantidad (Caracas)
 
    Escribe data/items.json y data/items.js con los campos
-   "parte" y "cantidad" en cada publicación.
+   "parte", "ubicacion" y "cantidad" en cada publicación.
    ============================================================ */
 
 'use strict';
@@ -190,17 +191,19 @@ try {
 
     filasConNis++;
     const parte = String(celdas.B || '').trim();
+    const ubicacion = String(celdas.C || '').trim();
     const cantidad = numero(celdas.E);
 
     if (inventario.has(nis)) {
       duplicados++;
       const actual = inventario.get(nis);
       if (!actual.parte && parte) actual.parte = parte;
+      if (!actual.ubicacion && ubicacion) actual.ubicacion = ubicacion;
       if (cantidad != null) actual.cantidad = (actual.cantidad || 0) + cantidad;
       return;
     }
 
-    inventario.set(nis, { parte: parte, cantidad: cantidad });
+    inventario.set(nis, { parte: parte, ubicacion: ubicacion, cantidad: cantidad });
   });
 
   console.log('  Filas con NIS: ' + filasConNis + ' | NIS distintos: ' + inventario.size +
@@ -211,6 +214,7 @@ try {
   const items = paquete.items || [];
 
   let conParte = 0;
+  let conUbicacion = 0;
   let sinParte = 0;
   let conCantidad = 0;
   const faltantes = [];
@@ -219,11 +223,14 @@ try {
     const datos = inventario.get(normalizarNis(item.nis));
     if (datos && datos.parte) {
       item.parte = datos.parte;
+      item.ubicacion = datos.ubicacion || item.ubicacion || '';
       item.cantidad = datos.cantidad;
       conParte++;
+      if (datos.ubicacion) conUbicacion++;
       if (datos.cantidad != null) conCantidad++;
     } else {
       item.parte = item.parte || '';
+      item.ubicacion = item.ubicacion || '';
       if (item.cantidad == null) item.cantidad = null;
       sinParte++;
       if (item.nis) faltantes.push(item.nis + ' · ' + String(item.descripcion).slice(0, 50));
@@ -242,6 +249,7 @@ try {
   );
 
   console.log('  Con número de parte: ' + conParte + ' de ' + items.length);
+  console.log('  Con ubicación: ' + conUbicacion);
   console.log('  Con cantidad: ' + conCantidad);
   console.log('  Sin coincidencia en el inventario: ' + sinParte);
 

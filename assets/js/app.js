@@ -260,6 +260,7 @@
       url: bruto.url || '',
       nis: normalizarNis(bruto.nis),
       parte: String(bruto.parte == null ? '' : bruto.parte).trim(),
+      ubicacion: String(bruto.ubicacion == null ? '' : bruto.ubicacion).trim(),
       cantidad: (function () {
         if (bruto.cantidad == null || bruto.cantidad === '') return null;
         var n = Number(String(bruto.cantidad).replace(',', '.'));
@@ -355,7 +356,8 @@
       if (estado.eliminadas.has(item.id)) return false;
       if (estado.pagina !== 'todas' && String(item.pagina) !== String(estado.pagina)) return false;
       if (consulta) {
-        var texto = normalizar(item.descripcion) + ' ' + normalizar(item.nis) + ' ' + normalizar(item.parte);
+        var texto = normalizar(item.descripcion) + ' ' + normalizar(item.nis) + ' ' +
+          normalizar(item.parte) + ' ' + normalizar(item.ubicacion);
         if (texto.indexOf(consulta) === -1) return false;
       }
       return true;
@@ -480,6 +482,14 @@
     parte.textContent = item.parte || 'Sin N° de parte';
     parte.title = item.parte ? 'Número de parte' : 'No figura en el inventario';
     datos.appendChild(parte);
+
+    if (item.ubicacion) {
+      var ubicacion = document.createElement('span');
+      ubicacion.className = 'tarjeta__ubicacion';
+      ubicacion.textContent = 'Ubic. ' + item.ubicacion;
+      ubicacion.title = 'Ubicación en el depósito';
+      datos.appendChild(ubicacion);
+    }
 
     if (item.cantidad != null) {
       var cantidad = document.createElement('span');
@@ -928,6 +938,7 @@
         descripcion: item.descripcion,
         nis: item.nis,
         parte: item.parte,
+        ubicacion: item.ubicacion,
         cantidad: item.cantidad,
         precio: item.precio,
         moneda: item.moneda,

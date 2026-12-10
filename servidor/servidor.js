@@ -135,6 +135,7 @@ function itemsActuales() {
         url: item.url || '',
         nis: item.nis || null,
         parte: item.parte || '',
+        ubicacion: item.ubicacion || '',
         cantidad: item.cantidad != null ? item.cantidad : null
       };
     });

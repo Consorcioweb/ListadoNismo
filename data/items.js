@@ -1,6 +1,6 @@
 /* Archivo generado automáticamente. No editar a mano. */
 window.ITEMS = {
-  "generado": "2026-12-10T12:11:53.060Z",
+  "generado": "2026-12-10T12:18:31.337Z",
   "demo": false,
   "origen": [
     "https://vendedores.mercadolibre.com.ve/publicaciones?filters=OMNI_SUSPENDED_BY_USER&sort=BIGGEST_PRICE&tab=ALL&page=1",
@@ -19,7 +19,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV747311420",
       "nis": "NIS001321",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV882190378",
@@ -31,7 +32,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV882190378",
       "nis": "NIS001678",
       "parte": "31200-5A2-A52",
-      "cantidad": 2
+      "cantidad": 2,
+      "ubicacion": "E5N1"
     },
     {
       "id": "MLV746132406",
@@ -43,7 +45,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV746132406",
       "nis": "NIS000244",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV962888598",
@@ -55,7 +58,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV962888598",
       "nis": "NIS001816",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV772922159",
@@ -67,7 +71,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV772922159",
       "nis": null,
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV744815990",
@@ -79,7 +84,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV744815990",
       "nis": null,
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV745658166",
@@ -91,7 +97,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV745658166",
       "nis": "NIS000520",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV882216470",
@@ -103,7 +110,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV882216470",
       "nis": "NIS001679",
       "parte": "50820-T2F-A01",
-      "cantidad": 2
+      "cantidad": 2,
+      "ubicacion": "E5N1"
     },
     {
       "id": "MLV747397232",
@@ -115,7 +123,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV747397232",
       "nis": null,
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV751500405",
@@ -127,7 +136,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV751500405",
       "nis": "NIS000501",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV746222880",
@@ -139,7 +149,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV746222880",
       "nis": "NIS000886",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV467636880",
@@ -151,7 +162,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV467636880",
       "nis": null,
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV817593740",
@@ -163,7 +175,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV817593740",
       "nis": "NIS001546",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV755759906",
@@ -175,7 +188,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV755759906",
       "nis": "NIS000527",
       "parte": "44306-SNE-A01ML",
-      "cantidad": 1
+      "cantidad": 1,
+      "ubicacion": "E7N7"
     },
     {
       "id": "MLV746185832",
@@ -187,7 +201,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV746185832",
       "nis": "NIS000528",
       "parte": "44305-SNE-A01ML",
-      "cantidad": 1
+      "cantidad": 1,
+      "ubicacion": "E7N7"
     },
     {
       "id": "MLV752588677",
@@ -199,7 +214,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV752588677",
       "nis": "NIS001164",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV752588695",
@@ -211,7 +227,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV752588695",
       "nis": "NIS001165",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV747444634",
@@ -223,7 +240,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV747444634",
       "nis": "NIS000259",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV786005010",
@@ -235,7 +253,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV786005010",
       "nis": "NIS001322",
       "parte": "42200-SWB-951",
-      "cantidad": 1
+      "cantidad": 1,
+      "ubicacion": "E8N1"
     },
     {
       "id": "MLV747311382",
@@ -247,7 +266,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV747311382",
       "nis": "NIS000504",
       "parte": "52215-SWB-A00",
-      "cantidad": 1
+      "cantidad": 1,
+      "ubicacion": "E2N6"
     },
     {
       "id": "MLV781813448",
@@ -259,7 +279,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV781813448",
       "nis": "NIS001185",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV781864948",
@@ -271,7 +292,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV781864948",
       "nis": "NIS001163",
       "parte": "22300-PWA-005ML",
-      "cantidad": 2
+      "cantidad": 2,
+      "ubicacion": "E8N4"
     },
     {
       "id": "MLV781876144",
@@ -283,7 +305,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV781876144",
       "nis": "NIS001563",
       "parte": "50820-SXS-A01",
-      "cantidad": 18
+      "cantidad": 18,
+      "ubicacion": "P3"
     },
     {
       "id": "MLV817490152",
@@ -295,7 +318,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV817490152",
       "nis": "NIS001546",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV744765708",
@@ -307,7 +331,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV744765708",
       "nis": "NIS001229",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV747412430",
@@ -319,7 +344,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV747412430",
       "nis": "NIS000523",
       "parte": "46100-SNA-A01",
-      "cantidad": 2
+      "cantidad": 2,
+      "ubicacion": "E9N3"
     },
     {
       "id": "MLV752586087",
@@ -331,7 +357,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV752586087",
       "nis": "NIS001183",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV726027186",
@@ -343,7 +370,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV726027186",
       "nis": "NIS000112",
       "parte": "50820-SNA-033",
-      "cantidad": 36
+      "cantidad": 36,
+      "ubicacion": "P3"
     },
     {
       "id": "MLV741704293",
@@ -355,7 +383,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV741704293",
       "nis": "NIS000841",
       "parte": "50810-SHJ-A00",
-      "cantidad": 8
+      "cantidad": 8,
+      "ubicacion": "E10N4"
     },
     {
       "id": "MLV741717061",
@@ -367,7 +396,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV741717061",
       "nis": "NIS000690",
       "parte": "50810-SOX-A02",
-      "cantidad": 7
+      "cantidad": 7,
+      "ubicacion": "E9N1"
     },
     {
       "id": "MLV817477202",
@@ -379,7 +409,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV817477202",
       "nis": "NIS001549",
       "parte": "06110-P8R-A00",
-      "cantidad": 7
+      "cantidad": 7,
+      "ubicacion": "P3"
     },
     {
       "id": "MLV733122286",
@@ -391,7 +422,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV733122286",
       "nis": "NIS001211",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV817542150",
@@ -403,7 +435,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV817542150",
       "nis": "NIS001545",
       "parte": "06110-R45-L00",
-      "cantidad": 25
+      "cantidad": 25,
+      "ubicacion": "P3"
     },
     {
       "id": "MLV917085654",
@@ -415,7 +448,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV917085654",
       "nis": "NIS000681",
       "parte": "53713-S9A-A03",
-      "cantidad": 3
+      "cantidad": 3,
+      "ubicacion": "E3N4"
     },
     {
       "id": "MLV726586379",
@@ -427,7 +461,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV726586379",
       "nis": "NIS001633",
       "parte": "RU-656L",
-      "cantidad": 4
+      "cantidad": 4,
+      "ubicacion": "P2"
     },
     {
       "id": "MLV726599444",
@@ -439,7 +474,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV726599444",
       "nis": "NIS001632",
       "parte": "RU-656R",
-      "cantidad": 3
+      "cantidad": 3,
+      "ubicacion": "P2"
     },
     {
       "id": "MLV746095222",
@@ -451,7 +487,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV746095222",
       "nis": "NIS000524",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV741765447",
@@ -463,7 +500,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV741765447",
       "nis": "NIS000552",
       "parte": "06110-PNB-000",
-      "cantidad": 6
+      "cantidad": 6,
+      "ubicacion": "P3"
     },
     {
       "id": "MLV726615064",
@@ -475,7 +513,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV726615064",
       "nis": "NIS000991",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV746225000",
@@ -487,7 +526,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV746225000",
       "nis": "NIS000525",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV744131481",
@@ -499,7 +539,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV744131481",
       "nis": "NIS001154",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV741753291",
@@ -511,7 +552,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV741753291",
       "nis": "NIS000550",
       "parte": "06110-RZA-000",
-      "cantidad": 2
+      "cantidad": 2,
+      "ubicacion": "P3"
     },
     {
       "id": "MLV747397204",
@@ -523,7 +565,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV747397204",
       "nis": "NIS000556",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV733098749",
@@ -535,7 +578,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV733098749",
       "nis": "NIS000946",
       "parte": "15115-PNA-004",
-      "cantidad": 1
+      "cantidad": 1,
+      "ubicacion": "E6N5"
     },
     {
       "id": "MLV725734790",
@@ -547,7 +591,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV725734790",
       "nis": "NIS000650",
       "parte": "42200-SWB-951",
-      "cantidad": 4
+      "cantidad": 4,
+      "ubicacion": "E8N1"
     },
     {
       "id": "MLV747444910",
@@ -559,7 +604,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV747444910",
       "nis": "NIS000218",
       "parte": "50810-S3V-003",
-      "cantidad": 12
+      "cantidad": 12,
+      "ubicacion": "E9N1"
     },
     {
       "id": "MLV760263850",
@@ -571,7 +617,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV760263850",
       "nis": "NIS000536",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV798747444",
@@ -583,7 +630,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV798747444",
       "nis": "NIS000638",
       "parte": "74151-SWA-A00",
-      "cantidad": 10
+      "cantidad": 10,
+      "ubicacion": "P4"
     },
     {
       "id": "MLV726029637",
@@ -595,7 +643,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV726029637",
       "nis": "NIS001267",
       "parte": "50850-SNA-A82",
-      "cantidad": 36
+      "cantidad": 36,
+      "ubicacion": "E7N1"
     },
     {
       "id": "MLV732780419",
@@ -607,7 +656,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV732780419",
       "nis": "NIS000053",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV765036981",
@@ -619,7 +669,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV765036981",
       "nis": "NIS000358",
       "parte": "14400-RCA-A01ML",
-      "cantidad": 19
+      "cantidad": 19,
+      "ubicacion": "E9N4"
     },
     {
       "id": "MLV772204337",
@@ -631,7 +682,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV772204337",
       "nis": "NIS001766",
       "parte": "72410-SNA-A01",
-      "cantidad": 1
+      "cantidad": 1,
+      "ubicacion": "E9N5"
     },
     {
       "id": "MLV885076458",
@@ -643,7 +695,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV885076458",
       "nis": "NIS001683",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "TR2232920011696530",
@@ -655,7 +708,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/publicaciones/MLVU3793793195/modificar/omni/product?item_id=MLV963324014",
       "nis": null,
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV752665857",
@@ -667,7 +721,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV752665857",
       "nis": "NIS001172",
       "parte": "50850-SWN-P81",
-      "cantidad": 20
+      "cantidad": 20,
+      "ubicacion": "P3"
     },
     {
       "id": "MLV870000212",
@@ -679,7 +734,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV870000212",
       "nis": null,
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV752677889",
@@ -691,7 +747,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV752677889",
       "nis": "NIS001717",
       "parte": "SAM-5107",
-      "cantidad": 1
+      "cantidad": 1,
+      "ubicacion": "E2N6"
     },
     {
       "id": "MLV801665930",
@@ -703,7 +760,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV801665930",
       "nis": "NIS000583",
       "parte": "38616-RAA-A01",
-      "cantidad": 19
+      "cantidad": 19,
+      "ubicacion": "E2N5"
     },
     {
       "id": "MLV801709880",
@@ -715,7 +773,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV801709880",
       "nis": "NIS000583",
       "parte": "38616-RAA-A01",
-      "cantidad": 19
+      "cantidad": 19,
+      "ubicacion": "E2N5"
     },
     {
       "id": "MLV752651315",
@@ -727,7 +786,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV752651315",
       "nis": "NIS001173",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV884739418",
@@ -739,7 +799,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV884739418",
       "nis": "NIS001680",
       "parte": "122900-R41-L01",
-      "cantidad": 30
+      "cantidad": 30,
+      "ubicacion": "E4N4"
     },
     {
       "id": "MLV744059687",
@@ -751,7 +812,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV744059687",
       "nis": "NIS001198",
       "parte": "77900-SNA-K02",
-      "cantidad": 3
+      "cantidad": 3,
+      "ubicacion": "E1N6"
     },
     {
       "id": "MLV817996378",
@@ -763,7 +825,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV817996378",
       "nis": "NIS001548",
       "parte": "06110-PAA-010",
-      "cantidad": 30
+      "cantidad": 30,
+      "ubicacion": "P3"
     },
     {
       "id": "MLV732797982",
@@ -775,7 +838,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV732797982",
       "nis": "NIS000003",
       "parte": "13021-RZA-004",
-      "cantidad": 6
+      "cantidad": 6,
+      "ubicacion": "E10N2"
     },
     {
       "id": "MLV781872492",
@@ -787,7 +851,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV781872492",
       "nis": "NIS001344",
       "parte": "50840-S84-305",
-      "cantidad": 9
+      "cantidad": 9,
+      "ubicacion": "E10N3"
     },
     {
       "id": "MLV725722576",
@@ -799,7 +864,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV725722576",
       "nis": "NIS000651",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV741692113",
@@ -811,7 +877,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV741692113",
       "nis": "NIS001485",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV732839508",
@@ -823,7 +890,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV732839508",
       "nis": "NIS001239",
       "parte": "13011-P8A-A01",
-      "cantidad": 5
+      "cantidad": 5,
+      "ubicacion": "E10N2"
     },
     {
       "id": "MLV732845904",
@@ -835,7 +903,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV732845904",
       "nis": "NIS001062",
       "parte": "13021-REA-ZO1",
-      "cantidad": 1
+      "cantidad": 1,
+      "ubicacion": "E10N2"
     },
     {
       "id": "MLV744841932",
@@ -847,7 +916,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV744841932",
       "nis": "NIS001221",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV752663681",
@@ -859,7 +929,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV752663681",
       "nis": "NIS000855",
       "parte": "19200-PNA-003YT",
-      "cantidad": 8
+      "cantidad": 8,
+      "ubicacion": "E8N4"
     },
     {
       "id": "MLV732786603",
@@ -871,7 +942,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV732786603",
       "nis": "NIS000969",
       "parte": "13011-PGE-A01",
-      "cantidad": 4
+      "cantidad": 4,
+      "ubicacion": "E10N2"
     },
     {
       "id": "MLV751596803",
@@ -883,7 +955,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV751596803",
       "nis": "NIS001203",
       "parte": "19320-RAA-A01ML",
-      "cantidad": 28
+      "cantidad": 28,
+      "ubicacion": "E4N1"
     },
     {
       "id": "MLV771507471",
@@ -895,7 +968,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV771507471",
       "nis": "NIS001633",
       "parte": "RU-656L",
-      "cantidad": 4
+      "cantidad": 4,
+      "ubicacion": "P2"
     },
     {
       "id": "MLV732833028",
@@ -907,7 +981,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV732833028",
       "nis": "NIS000002",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV732780343",
@@ -919,7 +994,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV732780343",
       "nis": "NIS001313",
       "parte": "13011-REA-Z01",
-      "cantidad": 1
+      "cantidad": 1,
+      "ubicacion": "E10N2"
     },
     {
       "id": "MLV725722798",
@@ -931,7 +1007,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV725722798",
       "nis": "NIS001176",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV771037617",
@@ -943,7 +1020,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV771037617",
       "nis": "NIS001488",
       "parte": "51920-SVB-A03-TSH",
-      "cantidad": 104
+      "cantidad": 104,
+      "ubicacion": "E2N2-P3"
     },
     {
       "id": "MLV781175336",
@@ -955,7 +1033,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV781175336",
       "nis": "NIS001182",
       "parte": "17048-SWA-000",
-      "cantidad": 3
+      "cantidad": 3,
+      "ubicacion": "E11N3"
     },
     {
       "id": "MLV781790564",
@@ -967,7 +1046,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV781790564",
       "nis": "NIS001176",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV741679307",
@@ -979,7 +1059,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV741679307",
       "nis": "NIS000241",
       "parte": "50820-SHJ-000",
-      "cantidad": 9
+      "cantidad": 9,
+      "ubicacion": "P1"
     },
     {
       "id": "MLV747411652",
@@ -991,7 +1072,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV747411652",
       "nis": null,
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV899273306",
@@ -1003,7 +1085,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV899273306",
       "nis": "NIS001625",
       "parte": "RU-586",
-      "cantidad": 16
+      "cantidad": 16,
+      "ubicacion": "P2"
     },
     {
       "id": "MLV741743003",
@@ -1015,7 +1098,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV741743003",
       "nis": "NIS000241",
       "parte": "50820-SHJ-000",
-      "cantidad": 9
+      "cantidad": 9,
+      "ubicacion": "P1"
     },
     {
       "id": "MLV817567670",
@@ -1027,7 +1111,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV817567670",
       "nis": "NIS001546",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV733238834",
@@ -1039,7 +1124,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV733238834",
       "nis": "NIS000844",
       "parte": "77900-SWA-U51",
-      "cantidad": 1
+      "cantidad": 1,
+      "ubicacion": "E1N6"
     },
     {
       "id": "MLV781403064",
@@ -1051,7 +1137,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV781403064",
       "nis": "NIS001188",
       "parte": "17048-SFE-010/FF503",
-      "cantidad": 2
+      "cantidad": 2,
+      "ubicacion": "E4N1"
     },
     {
       "id": "MLV781787702",
@@ -1063,7 +1150,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV781787702",
       "nis": "NIS001225",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV741210049",
@@ -1075,7 +1163,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV741210049",
       "nis": "NIS000595",
       "parte": "38616-PWA-J01",
-      "cantidad": 7
+      "cantidad": 7,
+      "ubicacion": "E2N6-P4"
     },
     {
       "id": "MLV733092011",
@@ -1087,7 +1176,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV733092011",
       "nis": "NIS000281",
       "parte": "13322/13342-RNA-A01",
-      "cantidad": 9
+      "cantidad": 9,
+      "ubicacion": "E3N6"
     },
     {
       "id": "MLV779440858",
@@ -1099,7 +1189,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV779440858",
       "nis": "NIS001409",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV784483548",
@@ -1111,7 +1202,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV784483548",
       "nis": "NIS000365",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV733066319",
@@ -1123,7 +1215,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV733066319",
       "nis": "NIS000277",
       "parte": "13322/42-PNA-003",
-      "cantidad": 1
+      "cantidad": 1,
+      "ubicacion": "E4N3"
     },
     {
       "id": "MLV755775427",
@@ -1135,7 +1228,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV755775427",
       "nis": "NIS000059",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV733128216",
@@ -1147,7 +1241,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV733128216",
       "nis": "NIS000286",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV733110975",
@@ -1159,7 +1254,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV733110975",
       "nis": "NIS001129",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV726007757",
@@ -1171,7 +1267,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV726007757",
       "nis": "NIS000624",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV725954944",
@@ -1183,7 +1280,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV725954944",
       "nis": "NIS000115",
       "parte": "50890-SNA-A82",
-      "cantidad": 25
+      "cantidad": 25,
+      "ubicacion": "E7N2"
     },
     {
       "id": "MLV733079057",
@@ -1195,7 +1293,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV733079057",
       "nis": "NIS000582",
       "parte": "13321/41-RNA-A01",
-      "cantidad": 1
+      "cantidad": 1,
+      "ubicacion": "E3N6"
     },
     {
       "id": "MLV733059529",
@@ -1207,7 +1306,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV733059529",
       "nis": "NIS000286",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV744118637",
@@ -1219,7 +1319,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV744118637",
       "nis": "NIS001154",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV747856373",
@@ -1231,7 +1332,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV747856373",
       "nis": "NIS001318",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV744107419",
@@ -1243,7 +1345,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV744107419",
       "nis": "NIS000279",
       "parte": "13321/41-RYE-A02",
-      "cantidad": 5
+      "cantidad": 5,
+      "ubicacion": "E4N3"
     },
     {
       "id": "MLV732839519",
@@ -1255,7 +1358,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV732839519",
       "nis": "NIS000271",
       "parte": "13211-P8F-A11",
-      "cantidad": 1
+      "cantidad": 1,
+      "ubicacion": "E4N3"
     },
     {
       "id": "MLV747444532",
@@ -1267,7 +1371,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV747444532",
       "nis": "NIS001519",
       "parte": "06110-P03-000",
-      "cantidad": 18
+      "cantidad": 18,
+      "ubicacion": "P3"
     },
     {
       "id": "MLV797880254",
@@ -1279,7 +1384,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV797880254",
       "nis": "NIS001069",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV761509927",
@@ -1291,7 +1397,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV761509927",
       "nis": "NIS001523",
       "parte": "19030-RAA-A00",
-      "cantidad": 91
+      "cantidad": 91,
+      "ubicacion": "E2N4-P4"
     },
     {
       "id": "MLV733110722",
@@ -1303,7 +1410,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV733110722",
       "nis": "NIS000274",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV759023104",
@@ -1315,7 +1423,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV759023104",
       "nis": "NIS000744",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV882781350",
@@ -1327,7 +1436,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV882781350",
       "nis": "NIS000870",
       "parte": "19320-PNA-003",
-      "cantidad": 19
+      "cantidad": 19,
+      "ubicacion": "E4N1"
     },
     {
       "id": "MLV747412712",
@@ -1339,7 +1449,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV747412712",
       "nis": "NIS001264",
       "parte": "46920-SNA-A02",
-      "cantidad": 4
+      "cantidad": 4,
+      "ubicacion": "E9N3"
     },
     {
       "id": "MLV741765603",
@@ -1351,7 +1462,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV741765603",
       "nis": "NIS001035",
       "parte": "72110-TBO-A11",
-      "cantidad": 2
+      "cantidad": 2,
+      "ubicacion": "E10N3"
     },
     {
       "id": "MLV899415948",
@@ -1363,7 +1475,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV899415948",
       "nis": "NIS001624",
       "parte": "RU-337",
-      "cantidad": 15
+      "cantidad": 15,
+      "ubicacion": "P2"
     },
     {
       "id": "MLV741730215",
@@ -1375,7 +1488,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV741730215",
       "nis": "NIS000216",
       "parte": "50806-STW-A01",
-      "cantidad": 17
+      "cantidad": 17,
+      "ubicacion": "E8N1"
     },
     {
       "id": "MLV788114300",
@@ -1387,7 +1501,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV788114300",
       "nis": "NIS001487",
       "parte": "19030-RAA-A01",
-      "cantidad": 60
+      "cantidad": 60,
+      "ubicacion": "P4"
     },
     {
       "id": "MLV787850216",
@@ -1399,7 +1514,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV787850216",
       "nis": "NIS001384",
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV963324014",
@@ -1411,7 +1527,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV963324014",
       "nis": "NIS001534",
       "parte": "51920-SWA-A01",
-      "cantidad": 51
+      "cantidad": 51,
+      "ubicacion": "E2N2-P4"
     },
     {
       "id": "MLV745657394",
@@ -1423,7 +1540,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV745657394",
       "nis": "NIS000901",
       "parte": "19301-PNA-003",
-      "cantidad": 31
+      "cantidad": 31,
+      "ubicacion": "E9N2"
     },
     {
       "id": "MLV747411570",
@@ -1435,7 +1553,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV747411570",
       "nis": null,
       "parte": "",
-      "cantidad": null
+      "cantidad": null,
+      "ubicacion": ""
     },
     {
       "id": "MLV795723462",
@@ -1447,7 +1566,8 @@ window.ITEMS = {
       "url": "https://www.mercadolibre.com.ve/syi/core/modify?itemId=MLV795723462",
       "nis": "NIS001486",
       "parte": "52390-S5A-000-TSH",
-      "cantidad": 44
+      "cantidad": 44,
+      "ubicacion": "P3"
     }
   ]
 };
