@@ -50,7 +50,7 @@ echo "==> Verificando Node.js"
 NODE_OK=0
 if command -v node >/dev/null 2>&1; then
   VERSION="$(node -v | sed 's/^v//' | cut -d. -f1)"
-  if [[ "$VERSION" -ge 18 ]]; then NODE_OK=1; fi
+  if [[ "$VERSION" =~ ^[0-9]+$ ]] && [[ "$VERSION" -ge 18 ]]; then NODE_OK=1; fi
 fi
 if [[ "$NODE_OK" -eq 0 ]]; then
   curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
@@ -60,7 +60,8 @@ fi
 echo "==> Descargando la aplicación"
 mkdir -p /opt
 if [[ -d "$DIR/.git" ]]; then
-  git -C "$DIR" pull --ff-only
+  git config --global --add safe.directory "$DIR" || true
+  git -C "$DIR" pull --ff-only || true
 else
   rm -rf "$DIR"
   git clone "$REPO" "$DIR"
@@ -108,8 +109,8 @@ WantedBy=multi-user.target
 EOF
 
 systemctl daemon-reload
-systemctl enable --now listado-nismo
-systemctl restart listado-nismo
+systemctl enable --now listado-nismo || true
+systemctl restart listado-nismo || true
 
 echo "==> Firewall"
 if command -v ufw >/dev/null 2>&1; then
@@ -121,7 +122,7 @@ fi
 
 if [[ -n "$DOMINIO" ]]; then
   echo "==> Instalando Caddy para HTTPS en $DOMINIO"
-  apt-get install -y debian-keyring debian-archive-keyring apt-transport-https
+  apt-get install -y debian-keyring debian-archive-keyring apt-transport-https || true
   if [[ ! -f /usr/share/keyrings/caddy-stable-archive-keyring.gpg ]]; then
     curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/gpg.key' | gpg --dearmor -o /usr/share/keyrings/caddy-stable-archive-keyring.gpg
     curl -1sLf 'https://dl.cloudsmith.io/public/caddy/stable/debian.deb.txt' > /etc/apt/sources.list.d/caddy-stable.list
@@ -151,6 +152,9 @@ if [[ -n "$DOMINIO" ]]; then
   echo " URL:   https://$DOMINIO"
 else
   echo " URL:   http://$IP_PUBLICA:$PUERTO_APP"
+  echo ""
+  echo " Aviso: esto es HTTP sin cifrar (la clave viaja en claro)."
+  echo " Para producción volvé a ejecutar con --dominio tudominio.com y usá HTTPS."
 fi
 echo " Usuario: admin"
 echo " Clave:   $CLAVE"
