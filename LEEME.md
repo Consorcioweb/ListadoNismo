@@ -71,11 +71,29 @@ volumen y apuntar `ESTADO_PATH` / `USUARIOS_PATH` ahí (por ejemplo `/var/data/.
 
 ### Desplegar
 
+- **VPS (Ubuntu/Debian), un comando:**
+
+  ```bash
+  curl -fsSLO https://raw.githubusercontent.com/Consorcioweb/ListadoNismo/main/servidor/instalar.sh
+  sudo bash instalar.sh --clave "TuClaveSegura"
+  ```
+
+  Deja el listado en `http://IP-DEL-VPS:8100`, con servicio `systemd`, usuario `admin`
+  y los datos en `/var/lib/listado-nismo`.
+
+  Para HTTPS con dominio propio (Caddy lo gestiona solo):
+
+  ```bash
+  sudo bash instalar.sh --clave "TuClaveSegura" --dominio listado.tudominio.com
+  ```
+
 - **Docker:** `docker build -t listado-nismo .` y luego
   `docker run -p 8080:8080 -v datos:/var/data -e ADMIN_CLAVE=tuClave listado-nismo`
 - **Render:** el `render.yaml` incluido crea el servicio con un disco en `/var/data`
   (el plan free no incluye disco persistente).
-- **VPS:** `node servidor/servidor.js` detrás de Nginx o Caddy con HTTPS.
+
+> Si ya existe `usuarios.json`, `ADMIN_CLAVE` no cambia la clave: usá
+> `node servidor/crear-usuario.js admin NuevaClave admin` para actualizarla.
 
 ### Seguridad
 
