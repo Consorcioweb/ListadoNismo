@@ -20,3 +20,6 @@ servidor/*.tmp
 
 # Inventario de origen (datos internos, no se publica)
 InventarioRepuestos*.xlsx
+
+# Archivos temporales de Excel
+~$*.xlsx
