@@ -21,9 +21,14 @@
         </svg>
       </span>
       <h1 class="acceso__titulo">Acceso privado</h1>
-      <p class="acceso__texto">Ingresá la clave para ver el listado de publicaciones.</p>
+      <p class="acceso__texto" id="accesoTexto">Ingresá la clave para ver el listado de publicaciones.</p>
 
-      <label class="acceso__etiqueta" for="clave">Clave de acceso</label>
+      <div class="acceso__campo" id="campoUsuario" hidden>
+        <label class="acceso__etiqueta" for="usuario">Usuario</label>
+        <input class="acceso__input" id="usuario" type="text" autocomplete="username" spellcheck="false">
+      </div>
+
+      <label class="acceso__etiqueta" for="clave" id="etiquetaClave">Clave de acceso</label>
       <input class="acceso__input" id="clave" type="password" autocomplete="current-password"
              spellcheck="false" required>
 

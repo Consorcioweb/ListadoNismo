@@ -28,6 +28,66 @@ La página pide una clave única antes de mostrar el listado.
 
 ---
 
+## Backend con usuarios (cambios compartidos)
+
+Esta es la forma recomendada cuando varias personas usan el listado: los cambios se guardan en el
+servidor y los ve todo el mundo al instante, sin publicar nada a mano.
+
+### Ejecutar
+
+```bash
+node servidor/servidor.js
+# abrir http://localhost:8100
+```
+
+Usuario inicial: **admin** / **nismoshop01** (o la clave que definas en `ADMIN_CLAVE`).
+En Windows PowerShell:
+
+```powershell
+$env:ADMIN_CLAVE="otraClave"; node servidor/servidor.js
+```
+
+Crear más usuarios:
+
+```bash
+node servidor/crear-usuario.js maria "ClaveSegura123" usuario
+```
+
+### Cómo funciona
+
+- Login con usuario y clave; cookie de sesión `HttpOnly` de 12 horas.
+- `GET /api/items` entrega el listado con los precios y las eliminaciones ya aplicados.
+- Cada cambio se guarda al instante en `servidor/estado.json` y lo ven todos; la página se
+  actualiza sola cada 20 segundos.
+- Los datos base (`data/items.json`) no se tocan: el servidor aplica los cambios encima, así que
+  una nueva extracción no borra lo editado.
+- Historial de cambios (usuario, fecha, antes/después) disponible en `GET /api/historial`.
+
+### Persistencia
+
+Todo el estado vive en `servidor/estado.json` (usuarios en `servidor/usuarios.json`).
+En un equipo con disco normal queda guardado; en hosting con contenedores hay que montar un
+volumen y apuntar `ESTADO_PATH` / `USUARIOS_PATH` ahí (por ejemplo `/var/data/...`).
+
+### Desplegar
+
+- **Docker:** `docker build -t listado-nismo .` y luego
+  `docker run -p 8080:8080 -v datos:/var/data -e ADMIN_CLAVE=tuClave listado-nismo`
+- **Render:** el `render.yaml` incluido crea el servicio con un disco en `/var/data`
+  (el plan free no incluye disco persistente).
+- **VPS:** `node servidor/servidor.js` detrás de Nginx o Caddy con HTTPS.
+
+### Seguridad
+
+- Claves con `scrypt` + sal, sesiones en memoria y límite de intentos por IP.
+- `data/items.json` y `data/items.js` requieren sesión cuando los sirve el backend.
+- Usá siempre HTTPS en producción.
+
+> GitHub Pages (modo estático) sigue funcionando con la clave y el botón **Publicar cambios**,
+> pero para cambios compartidos entre usuarios conviene este backend.
+
+---
+
 ## Publicar cambios para todos
 
 Las ediciones de precio y las eliminaciones se guardan primero en el navegador. Para que las vea
@@ -194,6 +254,11 @@ ListadoNismo/
 │  ├─ extraer-nis.js           Lee el NIS de cada descripción
 │  ├─ generar-demo.js          Datos de ejemplo (requiere --confirmar)
 │  └─ servidor.js              Servidor local opcional
+├─ servidor/
+│  ├─ servidor.js              Backend con login y cambios compartidos
+│  └─ crear-usuario.js         Crea o actualiza usuarios
+├─ Dockerfile
+├─ render.yaml
 └─ .perfil-ml/                 Sesión de Mercado Libre (privada, no compartir)
 ```
 

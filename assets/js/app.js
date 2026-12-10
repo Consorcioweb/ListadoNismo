@@ -11,6 +11,29 @@
   var CLAVE_ITEMS = 'listadonismo:items:v1';
   var CLAVE_PRECIOS = 'listadonismo:precios:v1';
 
+  var modoApi = false;
+  var firmaActual = '';
+  var sondeoIniciado = false;
+
+  function api(ruta, opciones) {
+    var config = Object.assign({ credentials: 'same-origin' }, opciones || {});
+    config.headers = Object.assign({ 'Content-Type': 'application/json' }, (opciones && opciones.headers) || {});
+    return fetch(ruta, config).then(function (respuesta) {
+      return respuesta.json().catch(function () { return {}; }).then(function (datos) {
+        if (!respuesta.ok) {
+          var error = new Error((datos && datos.error) || 'Error de conexión con el servidor');
+          error.estado = respuesta.status;
+          throw error;
+        }
+        return datos;
+      });
+    });
+  }
+
+  function firmaDe(items) {
+    return items.map(function (item) { return item.id + ':' + item.precio; }).join('|');
+  }
+
   var estado = {
     items: [],          // publicaciones cargadas
     demo: false,        // true cuando los datos son de demostración
@@ -52,6 +75,10 @@
     toastAccion: document.getElementById('toastAccion'),
     acceso: document.getElementById('acceso'),
     formAcceso: document.getElementById('formAcceso'),
+    accesoTexto: document.getElementById('accesoTexto'),
+    campoUsuario: document.getElementById('campoUsuario'),
+    usuario: document.getElementById('usuario'),
+    etiquetaClave: document.getElementById('etiquetaClave'),
     clave: document.getElementById('clave'),
     errorAcceso: document.getElementById('errorAcceso'),
     btnIngresar: document.getElementById('btnIngresar'),
@@ -509,7 +536,7 @@
     el.btnCancelarEdicion.hidden = !estado.editando;
 
     var preciosEditados = Object.keys(leerClave(CLAVE_PRECIOS) || {}).length;
-    el.btnRestaurarPrecios.hidden = estado.editando || preciosEditados === 0;
+    el.btnRestaurarPrecios.hidden = modoApi || estado.editando || preciosEditados === 0;
     if (preciosEditados) {
       el.btnRestaurarPrecios.textContent = 'Restaurar precios (' + preciosEditados + ')';
     }
@@ -577,6 +604,34 @@
     if (estado.seleccion.size === 0) return;
 
     var ids = Array.from(estado.seleccion);
+
+    if (modoApi) {
+      estado.seleccion.clear();
+      render();
+
+      api('/api/eliminar', { method: 'POST', body: JSON.stringify({ ids: ids }) })
+        .then(function (datos) {
+          estado.items = normalizarLista(datos.items);
+          firmaActual = firmaDe(estado.items);
+          render();
+          mostrarToast(
+            ids.length + (ids.length === 1 ? ' publicación eliminada' : ' publicaciones eliminadas'),
+            'Deshacer',
+            function () {
+              api('/api/restaurar', { method: 'POST', body: JSON.stringify({ ids: ids }) })
+                .then(function (restaurado) {
+                  estado.items = normalizarLista(restaurado.items);
+                  firmaActual = firmaDe(estado.items);
+                  render();
+                })
+                .catch(function (error) { mostrarToast(error.message); });
+            }
+          );
+        })
+        .catch(function (error) { mostrarToast(error.message); });
+      return;
+    }
+
     ids.forEach(function (id) { estado.eliminadas.add(id); });
     estado.seleccion.clear();
 
@@ -672,6 +727,42 @@
         par.item.precio = par.valor;
       }
     });
+
+    if (modoApi) {
+      if (!cambios.length) {
+        estado.editando = false;
+        render();
+        mostrarToast('No hubo cambios de precio');
+        return;
+      }
+
+      estado.editando = false;
+      render();
+
+      api('/api/precios', {
+        method: 'POST',
+        body: JSON.stringify({
+          cambios: cambios.map(function (cambio) {
+            return { id: cambio.id, precio: cambio.despues };
+          })
+        })
+      })
+        .then(function (datos) {
+          estado.items = normalizarLista(datos.items);
+          firmaActual = firmaDe(estado.items);
+          render();
+          mostrarToast(cambios.length + (cambios.length === 1 ? ' precio actualizado' : ' precios actualizados'));
+        })
+        .catch(function (error) {
+          cambios.forEach(function (cambio) {
+            var item = buscarItem(cambio.id);
+            if (item) item.precio = cambio.antes;
+          });
+          render();
+          mostrarToast(error.message);
+        });
+      return;
+    }
 
     var guardados = leerClave(CLAVE_PRECIOS) || {};
     cambios.forEach(function (cambio) {
@@ -1176,6 +1267,10 @@
   el.btnPublicar.addEventListener('click', abrirModalPublicar);
 
   function actualizarBotonPublicar() {
+    if (modoApi) {
+      el.btnPublicar.hidden = true;
+      return;
+    }
     var modoAdmin = !!leerToken() || /[?&]admin=1\b/.test(window.location.search);
     el.btnPublicar.hidden = !modoAdmin;
   }
@@ -1208,6 +1303,79 @@
   });
 
   /* ---------------------------------------------------------
+     Modo API (backend con usuarios)
+     --------------------------------------------------------- */
+
+  function configurarModoApi() {
+    document.body.classList.add('modo-api');
+    el.campoUsuario.hidden = false;
+    el.etiquetaClave.textContent = 'Clave';
+    if (el.accesoTexto) el.accesoTexto.textContent = 'Ingresá tu usuario y clave para ver el listado de publicaciones.';
+    if (el.btnPublicar) el.btnPublicar.hidden = true;
+    if (el.btnImportar) el.btnImportar.hidden = true;
+    el.btnRestaurarPrecios.hidden = true;
+  }
+
+  function cargarDesdeApi(avisar) {
+    return api('/api/items').then(function (datos) {
+      var lista = normalizarLista(datos.items);
+      var firma = firmaDe(lista);
+      if (firma === firmaActual) return;
+
+      firmaActual = firma;
+      estado.items = lista;
+      estado.demo = false;
+      estado.preciosBase = new Map();
+      estado.items.forEach(function (item) {
+        estado.preciosBase.set(item.id, item.precio);
+      });
+
+      var ids = new Set(estado.items.map(function (item) { return item.id; }));
+      estado.seleccion.forEach(function (id) {
+        if (!ids.has(id)) estado.seleccion.delete(id);
+      });
+
+      render();
+      if (avisar) mostrarToast('Se actualizó el listado con cambios de otros usuarios');
+    });
+  }
+
+  function iniciarSondeo() {
+    if (sondeoIniciado) return;
+    sondeoIniciado = true;
+    setInterval(function () {
+      if (estado.editando || !el.modalPublicar.hidden || !el.acceso.hidden) return;
+      cargarDesdeApi(true).catch(function () { /* sin conexión */ });
+    }, 20000);
+  }
+
+  function detectarApi() {
+    if (!window.fetch) return Promise.resolve(null);
+    return new Promise(function (resolver) {
+      var control = new AbortController();
+      var temporizador = setTimeout(function () { control.abort(); }, 2500);
+
+      fetch('/api/sesion', {
+        headers: { Accept: 'application/json' },
+        signal: control.signal,
+        cache: 'no-store'
+      })
+        .then(function (respuesta) {
+          clearTimeout(temporizador);
+          if (!respuesta.ok) return null;
+          return respuesta.json().catch(function () { return null; });
+        })
+        .then(function (datos) {
+          resolver(datos && datos.api ? datos : null);
+        })
+        .catch(function () {
+          clearTimeout(temporizador);
+          resolver(null);
+        });
+    });
+  }
+
+  /* ---------------------------------------------------------
      Acceso con clave
      --------------------------------------------------------- */
 
@@ -1218,6 +1386,18 @@
   function iniciarApp() {
     if (iniciada) return;
     iniciada = true;
+
+    if (modoApi) {
+      cargarDesdeApi(false)
+        .then(iniciarSondeo)
+        .catch(function (error) {
+          iniciada = false;
+          mostrarToast(error.message);
+          mostrarAcceso();
+        });
+      return;
+    }
+
     cargar();
     render();
   }
@@ -1256,12 +1436,25 @@
     el.clave.classList.remove('acceso__input--error');
     el.acceso.hidden = false;
     document.body.classList.add('acceso-activo');
-    setTimeout(function () { el.clave.focus(); }, 60);
+    setTimeout(function () {
+      if (modoApi && !el.usuario.value) el.usuario.focus();
+      else el.clave.focus();
+    }, 60);
   }
 
   function ocultarAcceso() {
     el.acceso.hidden = true;
     document.body.classList.remove('acceso-activo');
+  }
+
+  function mostrarErrorAcceso(mensaje) {
+    el.errorAcceso.textContent = mensaje || 'Clave incorrecta. Intentá de nuevo.';
+    el.errorAcceso.hidden = false;
+    el.clave.classList.add('acceso__input--error');
+    el.formAcceso.classList.remove('acceso__tarjeta--error');
+    void el.formAcceso.offsetWidth;
+    el.formAcceso.classList.add('acceso__tarjeta--error');
+    el.clave.select();
   }
 
   el.formAcceso.addEventListener('submit', function (evento) {
@@ -1272,17 +1465,39 @@
       return;
     }
 
+    if (modoApi) {
+      var nombre = (el.usuario.value || '').trim();
+      if (!nombre) {
+        el.usuario.focus();
+        mostrarErrorAcceso('Ingresá tu usuario.');
+        return;
+      }
+
+      el.btnIngresar.disabled = true;
+      api('/api/login', {
+        method: 'POST',
+        body: JSON.stringify({ usuario: nombre, clave: valor })
+      })
+        .then(function () {
+          el.btnIngresar.disabled = false;
+          el.errorAcceso.hidden = true;
+          el.clave.classList.remove('acceso__input--error');
+          ocultarAcceso();
+          iniciarApp();
+        })
+        .catch(function (error) {
+          el.btnIngresar.disabled = false;
+          mostrarErrorAcceso(error.message);
+        });
+      return;
+    }
+
     el.btnIngresar.disabled = true;
     claveValida(valor).then(function (correcta) {
       el.btnIngresar.disabled = false;
 
       if (!correcta) {
-        el.errorAcceso.hidden = false;
-        el.clave.classList.add('acceso__input--error');
-        el.formAcceso.classList.remove('acceso__tarjeta--error');
-        void el.formAcceso.offsetWidth;
-        el.formAcceso.classList.add('acceso__tarjeta--error');
-        el.clave.select();
+        mostrarErrorAcceso('Clave incorrecta. Intentá de nuevo.');
         return;
       }
 
@@ -1300,17 +1515,46 @@
   });
 
   el.btnSalir.addEventListener('click', function () {
-    try { sessionStorage.removeItem(CLAVE_SESION); } catch (e) { /* sin almacenamiento */ }
     estado.seleccion.clear();
     estado.editando = false;
+
+    if (modoApi) {
+      api('/api/logout', { method: 'POST' })
+        .catch(function () { /* sin conexión */ })
+        .then(function () {
+          estado.items = [];
+          firmaActual = '';
+          iniciada = false;
+          render();
+          mostrarAcceso();
+        });
+      return;
+    }
+
+    try { sessionStorage.removeItem(CLAVE_SESION); } catch (e) { /* sin almacenamiento */ }
     mostrarAcceso();
   });
 
-  if (sesionActiva()) {
-    ocultarAcceso();
-    iniciarApp();
-  } else {
-    document.body.classList.add('acceso-activo');
-    el.clave.focus();
-  }
+  detectarApi().then(function (sesionApi) {
+    if (sesionApi) {
+      modoApi = true;
+      configurarModoApi();
+      if (sesionApi.autenticado) {
+        ocultarAcceso();
+        iniciarApp();
+      } else {
+        mostrarAcceso();
+        document.body.classList.add('acceso-activo');
+      }
+      return;
+    }
+
+    if (sesionActiva()) {
+      ocultarAcceso();
+      iniciarApp();
+    } else {
+      document.body.classList.add('acceso-activo');
+      el.clave.focus();
+    }
+  });
 })();

@@ -11,3 +11,9 @@ node_modules/
 Thumbs.db
 .DS_Store
 *.log
+
+# Estado y usuarios del backend (datos locales, no se publican)
+servidor/estado.json
+servidor/usuarios.json
+servidor/*.tmp
+

@@ -141,6 +141,13 @@ body.acceso-activo { overflow: hidden; }
   line-height: 1.45;
 }
 
+.acceso__campo {
+  margin-bottom: 12px;
+  text-align: left;
+}
+
+.acceso__campo[hidden] { display: none; }
+
 .acceso__etiqueta {
   margin-bottom: 6px;
   text-align: left;

@@ -1,0 +1,8 @@
+.git
+.gitignore
+.perfil-ml
+node_modules
+herramientas/_depuracion
+servidor/estado.json
+servidor/usuarios.json
+*.tmp
